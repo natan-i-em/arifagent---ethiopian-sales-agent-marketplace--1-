@@ -185,12 +185,28 @@ export const authApi = {
       body: JSON.stringify(params),
     }),
   registerSupplier: async (data: any) =>
-    apiRequest<{ success: boolean; user: any; business: Business; message?: string; error?: string }>('/auth/register-supplier', {
+    apiRequest<{
+      success: boolean;
+      user: any;
+      business: Business;
+      token?: string;
+      sessionToken?: string;
+      message?: string;
+      error?: string;
+    }>('/auth/register-supplier', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
   registerSalesAgent: async (data: any) =>
-    apiRequest<{ success: boolean; user: any; salesPartner: SalesPartnerProfile; message?: string; error?: string }>('/auth/register-agent', {
+    apiRequest<{
+      success: boolean;
+      user: any;
+      salesPartner: SalesPartnerProfile;
+      token?: string;
+      sessionToken?: string;
+      message?: string;
+      error?: string;
+    }>('/auth/register-agent', {
       method: 'POST',
       body: JSON.stringify(data),
     }),

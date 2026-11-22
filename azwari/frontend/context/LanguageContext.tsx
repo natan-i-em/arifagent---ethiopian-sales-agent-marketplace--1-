@@ -41,6 +41,16 @@ export const translations = {
       openPortal: 'Open Portal',
       eyebrow: 'Addis Ababa · Verified Sales Marketplace',
     },
+    liveStats: {
+      title: 'Active Ethiopian Sales Network',
+      subtitle: 'Live marketplace activity across Addis Ababa',
+      agents: 'Registered Sales Agents',
+      agentsDesc: 'Active independent sellers across Addis Ababa',
+      merchants: 'Verified Merchant Stores',
+      merchantsDesc: 'Wholesale & retail shops with physical inventory',
+      products: 'Products Ready to Sell',
+      productsDesc: 'Verified catalog items with locked commission rates',
+    },
     roles: {
       sectionBadge: 'Two Ways to Join',
       sectionTitle: 'Choose how you want to use Azwari',
@@ -512,6 +522,16 @@ export const translations = {
       openMerchant: 'የነጋዴ ኮንሶል ክፈት',
       openPortal: 'ፖርታል ክፈት',
       eyebrow: 'አዲስ አበባ · የተረጋገጠ የሽያጭ ገበያ',
+    },
+    liveStats: {
+      title: 'የአዝዋሪ የገበያ መድረክ በቁጥር',
+      subtitle: 'በአዲስ አበባ ውስጥ ያሉ ንቁ የሽያጭ እንቅስቃሴዎች',
+      agents: 'የተመዘገቡ የሽያጭ ወኪሎች',
+      agentsDesc: 'በአዲስ አበባ ውስጥ ያሉ ነጻ የሽያጭ ወኪሎች',
+      merchants: 'የተረጋገጡ ነጋዴዎች',
+      merchantsDesc: 'እውነተኛ ሱቅ እና ዕቃ ያላቸው የጅምላና የችርቻሮ ነጋዴዎች',
+      products: 'ለመሸጥ ዝግጁ ምርቶች',
+      productsDesc: 'የተረጋገጡና የኮሚሽን መጠናቸው የታወቀ ምርቶች',
     },
     roles: {
       sectionBadge: 'ለመቀላቀል 2 አማራጮች',

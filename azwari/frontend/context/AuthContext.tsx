@@ -335,8 +335,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       const res = await authApi.registerSupplier(payload);
-      if (res.success) {
-        return { success: true, pendingApproval: true, business: res.business, message: res.message };
+      if (res.success && res.user) {
+        if (res.token) {
+          sessionStore.setItem('azwari_auth_token', res.token);
+          if (typeof window !== 'undefined') {
+            try {
+              window.localStorage.setItem('azwari_auth_token', res.token);
+            } catch {}
+          }
+        }
+        const user: AuthUser = {
+          id: res.user.id,
+          email: res.user.email,
+          phone: res.user.phone || '',
+          name: res.user.name || res.user.fullName || businessName || res.user.email.split('@')[0],
+          role: 'supplier',
+          supplierId: res.business?.id,
+          createdAt: new Date().toISOString(),
+        };
+        setCurrentUser(user);
+        setActiveRole('supplier');
+        if (user.supplierId) setSelectedSupplierId(user.supplierId);
+        sessionStore.setItem(STORAGE_KEY, JSON.stringify(user));
+        return { success: true, pendingApproval: false, user, business: res.business, message: res.message };
       }
       return { success: false, error: res.error || 'Registration failed' };
     } catch (err: any) {
@@ -348,8 +369,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const email = agentData.email || `${agentData.phone.replace(/[^0-9]/g, '')}@azwari.et`;
       const res = await authApi.registerSalesAgent({ ...agentData, email });
-      if (res.success) {
-        return { success: true, pendingApproval: true, agent: res.salesPartner, message: res.message };
+      if (res.success && res.user) {
+        if (res.token) {
+          sessionStore.setItem('azwari_auth_token', res.token);
+          if (typeof window !== 'undefined') {
+            try {
+              window.localStorage.setItem('azwari_auth_token', res.token);
+            } catch {}
+          }
+        }
+        const user: AuthUser = {
+          id: res.user.id,
+          email: res.user.email,
+          phone: res.user.phone || '',
+          name: res.user.name || res.user.fullName || agentData.fullName || res.user.email.split('@')[0],
+          role: 'salesperson',
+          salespersonId: res.salesPartner?.id,
+          createdAt: new Date().toISOString(),
+        };
+        setCurrentUser(user);
+        setActiveRole('salesperson');
+        if (user.salespersonId) setSelectedSalespersonId(user.salespersonId);
+        sessionStore.setItem(STORAGE_KEY, JSON.stringify(user));
+        return { success: true, pendingApproval: false, user, agent: res.salesPartner, message: res.message };
       }
       return { success: false, error: res.error || 'Registration failed' };
     } catch (err: any) {

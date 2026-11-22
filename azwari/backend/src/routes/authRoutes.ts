@@ -264,7 +264,7 @@ authRouter.post('/register-supplier', signupLimiter, validateSupplierRegistratio
           tradeName: tradeName || resolvedBusinessName,
           tinNumber: tinNumber || `TIN-${Math.floor(1000000000 + Math.random() * 9000000000)}`,
           licenseNumber: licenseNumber || `BL-${Math.floor(100000 + Math.random() * 900000)}`,
-          verificationStatus: 'PENDING',
+          verificationStatus: 'VERIFIED',
           city: 'Addis Ababa',
           subcity,
           specificLocation: specificLocation || 'Addis Ababa Commercial Zone',
@@ -303,27 +303,7 @@ authRouter.post('/register-supplier', signupLimiter, validateSupplierRegistratio
       }
     }
 
-    // 7. Add to Waitlist Entry so admin can review and approve
-    try {
-      const initials = resolvedBusinessName.split(' ')[0].replace(/[^A-Za-z]/g, '').toUpperCase() || 'BIZ';
-      const referralCode = `${initials}-${Math.floor(100 + Math.random() * 900)}`;
-      await prisma.waitlistEntry.create({
-        data: {
-          fullName: resolvedBusinessName,
-          phone: formattedPhone,
-          role: 'supplier',
-          subcity: subcity || 'Bole',
-          categoryOrChannel: 'Merchant Wholesale / Retail',
-          estimatedScale: '100+ items/mo',
-          referralCode,
-          status: 'waitlisted',
-        },
-      });
-    } catch (wlErr) {
-      console.warn('[Auth] Supplier waitlist registration notice:', wlErr);
-    }
-
-    // 8. Audit Log
+    // 7. Audit Log
     try {
       await prisma.auditLog.create({
         data: {
@@ -338,8 +318,8 @@ authRouter.post('/register-supplier', signupLimiter, validateSupplierRegistratio
       });
     } catch {}
 
-    // 9. Automatic Welcome SMS via SMS Ethiopia Gateway
-    const welcomeMsg = `Welcome ${resolvedBusinessName} to Azwari! Your merchant application has been received and added to our waitlist pending admin approval. You will receive an SMS once approved.`;
+    // 8. Automatic Welcome SMS via SMS Ethiopia Gateway
+    const welcomeMsg = `Welcome ${resolvedBusinessName} to Azwari! Your merchant account is verified and ready. You can log in and start listing products immediately.`;
     await SmsEthiopiaService.sendSms({
       recipientPhone: phone,
       messageBody: welcomeMsg,
@@ -347,12 +327,21 @@ authRouter.post('/register-supplier', signupLimiter, validateSupplierRegistratio
       templateName: 'merchant_registered',
     }).catch(() => {});
 
+    const signedToken = signToken({
+      userId: dbUser.id,
+      authUserId: dbUser.authUserId || dbUser.id,
+      email: dbUser.email,
+      role: 'supplier',
+    });
+
     res.status(201).json({
       success: true,
-      pendingApproval: true,
+      pendingApproval: false,
+      token: signedToken,
+      sessionToken: signedToken,
       user: dbUser,
       business: dbBusiness,
-      message: 'Merchant account registered and placed on waitlist pending admin approval.',
+      message: 'Merchant account registered and verified for immediate login.',
     });
   } catch (error: any) {
     console.error('[Register Supplier Error]', error);
@@ -504,33 +493,14 @@ authRouter.post('/register-agent', signupLimiter, validateAgentRegistration, asy
           payoutAccountNumber: payoutAccountNumber || formattedPhone,
           payoutAccountName: payoutAccountName || fullName,
           referralCode,
-          verificationStatus: 'PENDING',
+          verificationStatus: 'VERIFIED',
         },
       });
 
       return [user, salesPartner];
     });
 
-    // 5. Add to Waitlist Entry so admin can review and approve
-    try {
-      await prisma.waitlistEntry.create({
-        data: {
-          fullName,
-          phone: formattedPhone,
-          role: 'sales_agent',
-          subcity: subcity || 'Bole',
-          telegramUsername: telegramUsername || null,
-          categoryOrChannel: 'Direct Sales & Social Commerce',
-          estimatedScale: '50+ orders/mo',
-          referralCode: `WL-${referralCode}`,
-          status: 'waitlisted',
-        },
-      });
-    } catch (wlErr) {
-      console.warn('[Auth] Agent waitlist registration notice:', wlErr);
-    }
-
-    // 6. Audit Log
+    // 5. Audit Log
     try {
       await prisma.auditLog.create({
         data: {
@@ -544,8 +514,8 @@ authRouter.post('/register-agent', signupLimiter, validateAgentRegistration, asy
       });
     } catch {}
 
-    // 7. Automatic Welcome SMS via SMS Ethiopia Gateway
-    const welcomeMsg = `Welcome ${fullName} to Azwari! Your sales agent registration has been received and placed on the waitlist pending admin approval. You will receive an SMS once approved.`;
+    // 6. Automatic Welcome SMS via SMS Ethiopia Gateway
+    const welcomeMsg = `Welcome ${fullName} to Azwari! Your sales agent account is verified and ready. You can log in and start selling products immediately.`;
     await SmsEthiopiaService.sendSms({
       recipientPhone: phone,
       messageBody: welcomeMsg,
@@ -553,12 +523,21 @@ authRouter.post('/register-agent', signupLimiter, validateAgentRegistration, asy
       templateName: 'agent_registered',
     }).catch(() => {});
 
+    const signedToken = signToken({
+      userId: dbUser.id,
+      authUserId: dbUser.authUserId || dbUser.id,
+      email: dbUser.email,
+      role: 'salesperson',
+    });
+
     res.status(201).json({
       success: true,
-      pendingApproval: true,
+      pendingApproval: false,
+      token: signedToken,
+      sessionToken: signedToken,
       user: dbUser,
       salesPartner: dbSalesPartner,
-      message: 'Sales Agent registered and placed on waitlist pending admin approval.',
+      message: 'Sales Agent registered and verified for immediate login.',
     });
   } catch (error: any) {
     console.error('[Register Agent Error]', error);
@@ -918,29 +897,6 @@ authRouter.post('/login', loginLimiter, async (req: Request, res: Response) => {
           referralCode: `${initials}-${Math.floor(100 + Math.random() * 900)}`,
         },
       });
-    }
-
-    // Strict Verification & Waitlist check: Do not allow unapproved merchants or sales agents to log in
-    if (activeRole === 'supplier' && business) {
-      if (business.verificationStatus !== 'VERIFIED') {
-        res.status(403).json({
-          success: false,
-          status: 'pending_approval',
-          error: 'Your merchant account is currently on the waitlist pending administrative approval. You will receive an SMS once your account is verified and ready for login.',
-        });
-        return;
-      }
-    }
-
-    if (activeRole === 'salesperson' && salesPartner) {
-      if (salesPartner.verificationStatus !== 'VERIFIED') {
-        res.status(403).json({
-          success: false,
-          status: 'pending_approval',
-          error: 'Your sales agent account is currently on the waitlist pending administrative approval. You will receive an SMS once your account is verified and ready for login.',
-        });
-        return;
-      }
     }
 
     const signedToken = signToken({

@@ -13,6 +13,8 @@ import {
   Smartphone,
   Building2,
   UserCheck,
+  Users,
+  Package,
   ChevronRight,
   Coins,
   CheckCircle2,
@@ -27,7 +29,10 @@ export const LandingView: React.FC = () => {
     currentUser,
     setAuthRolePreference,
     setActiveRole,
-    products
+    setCurrentView,
+    products,
+    businesses,
+    salesPartners,
   } = useApp();
   const { t, language } = useLanguage();
 
@@ -107,7 +112,66 @@ export const LandingView: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. ROLE CARDS (2 Cards: Sales Agent & Merchant) */}
+      {/* 2. LIVE MARKETPLACE NETWORK STATS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Sales Agents */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/80 shadow-2xs flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Users className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono-numbers">
+                {salesPartners.length}
+              </div>
+              <div className="text-xs font-bold text-slate-800 tracking-tight">
+                {t('liveStats.agents')}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {t('liveStats.agentsDesc')}
+              </p>
+            </div>
+          </div>
+
+          {/* Merchants */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/80 shadow-2xs flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Building2 className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono-numbers">
+                {businesses.length}
+              </div>
+              <div className="text-xs font-bold text-slate-800 tracking-tight">
+                {t('liveStats.merchants')}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {t('liveStats.merchantsDesc')}
+              </p>
+            </div>
+          </div>
+
+          {/* Products Available */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/80 shadow-2xs flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Package className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono-numbers">
+                {products.length}
+              </div>
+              <div className="text-xs font-bold text-slate-800 tracking-tight">
+                {t('liveStats.products')}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {t('liveStats.productsDesc')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. ROLE CARDS (2 Cards: Sales Agent & Merchant) */}
       <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           {/* Sales Agent */}
@@ -356,8 +420,15 @@ export const LandingView: React.FC = () => {
             </p>
           </div>
           <button
-            onClick={() => setActiveRole('salesperson')}
-            className="text-xs font-semibold text-slate-800 hover:text-slate-900 flex items-center gap-1"
+            onClick={() => {
+              if (!currentUser) {
+                window.location.href = '/signin';
+              } else {
+                setActiveRole('salesperson');
+                setCurrentView('portal');
+              }
+            }}
+            className="text-xs font-semibold text-slate-800 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
           >
             <span>{t('catalog.seeAll')}</span>
             <ChevronRight className="w-4 h-4" />
@@ -445,8 +516,15 @@ export const LandingView: React.FC = () => {
                     {t('catalog.details')}
                   </button>
                   <button
-                    onClick={() => setActiveRole('salesperson')}
-                    className="w-2/3 py-2.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors shadow-2xs"
+                    onClick={() => {
+                      if (!currentUser) {
+                        window.location.href = '/signin';
+                      } else {
+                        setActiveRole('salesperson');
+                        setCurrentView('portal');
+                      }
+                    }}
+                    className="w-2/3 py-2.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors shadow-2xs cursor-pointer"
                   >
                     {t('catalog.sellThis')}
                   </button>
@@ -532,8 +610,13 @@ export const LandingView: React.FC = () => {
           product={selectedProductForModal}
           onClose={() => setSelectedProductForModal(null)}
           onSellProduct={() => {
-            setActiveRole('salesperson');
             setSelectedProductForModal(null);
+            if (!currentUser) {
+              window.location.href = '/signin';
+            } else {
+              setActiveRole('salesperson');
+              setCurrentView('portal');
+            }
           }}
           userRole={currentUser?.role || 'public'}
         />
