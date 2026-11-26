@@ -447,7 +447,7 @@ export const AdminView: React.FC = () => {
         setDispatchNotesInput('');
         queryClient.invalidateQueries({ queryKey: ['orders'] });
       } else {
-        setToastMsg({ text: res.error || 'Failed to dispatch order', type: 'error' });
+        setToastMsg({ text: (res as any)?.error || 'Failed to dispatch order', type: 'error' });
       }
     } catch (err: any) {
       setToastMsg({ text: err.message || 'Network error dispatching order', type: 'error' });
@@ -465,7 +465,7 @@ export const AdminView: React.FC = () => {
         setToastMsg({ text: `Order #${orderNumber} marked as delivered!`, type: 'success' });
         queryClient.invalidateQueries({ queryKey: ['orders'] });
       } else {
-        setToastMsg({ text: res.error || 'Failed to mark order delivered', type: 'error' });
+        setToastMsg({ text: (res as any)?.error || 'Failed to mark order delivered', type: 'error' });
       }
     } catch (err: any) {
       setToastMsg({ text: err.message || 'Error marking delivered', type: 'error' });
