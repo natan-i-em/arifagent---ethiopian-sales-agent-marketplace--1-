@@ -308,10 +308,10 @@ export const ordersApi = {
       method: 'POST',
       body: JSON.stringify(details),
     }),
-  dispatch: async (id: string, notes?: string) =>
+  dispatch: async (id: string, notes?: string, assignedDriverName?: string, assignedDriverPhone?: string) =>
     apiRequest<{ success: boolean; order: Order }>(`/orders/${id}/dispatch`, {
       method: 'POST',
-      body: JSON.stringify({ notes }),
+      body: JSON.stringify({ notes, assignedDriverName, assignedDriverPhone }),
     }),
   deliver: async (id: string, proofNotes?: string) =>
     apiRequest<{ success: boolean; order: Order }>(`/orders/${id}/deliver`, {

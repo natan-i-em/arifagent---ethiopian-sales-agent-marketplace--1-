@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { ordersApi, telegramApi } from '../../lib/api';
+import { ordersApi, telegramApi, commissionsApi } from '../../lib/api';
 import { Order, Product, PaymentMethodProvider } from '../../types';
 import { 
   Building2, 
@@ -291,10 +291,23 @@ export const SupplierView: React.FC = () => {
   const ordersNeedingVerification = supplierOrders.filter((o) => o.orderStatus === 'payment_review');
   const eligibleCommissions = supplierCommissions.filter((c) => c.status === 'eligible');
   const totalEligibleOwed = eligibleCommissions.reduce((sum, c) => sum + c.amount, 0);
+
+  // Fetch real audited platform fee status from backend
+  const { data: feeSummaryData } = useQuery({
+    queryKey: ['platformFeesSummary'],
+    queryFn: () => commissionsApi.getPlatformFeesSummary(),
+  });
+
   // Calculate 20% platform cut for all delivered orders
   const deliveredOrdersForPlatformFee = supplierOrders.filter((o) => ['delivered', 'completed'].includes(o.orderStatus));
   const totalDeliveredGrossCommissions = deliveredOrdersForPlatformFee.reduce((sum, o) => sum + (Number(o.agreedCommissionAmount) || 0), 0);
-  const totalPlatformCutDue = Math.round(totalDeliveredGrossCommissions * 0.20 * 100) / 100;
+  const calculatedPlatformCutGross = Math.round(totalDeliveredGrossCommissions * 0.20 * 100) / 100;
+
+  // Unpaid platform fee is tracked independently: even if merchant pays agent, unpaid fee remains until settled with Azwari
+  const currentBizFeeSummary = feeSummaryData?.suppliers?.find((s) => s.businessId === currentSupplier.id);
+  const totalPlatformCutDue = currentBizFeeSummary?.platformFeeOutstanding !== undefined
+    ? currentBizFeeSummary.platformFeeOutstanding
+    : calculatedPlatformCutGross;
 
 
   // Group eligible commissions by salesperson
@@ -348,10 +361,10 @@ export const SupplierView: React.FC = () => {
     // Switch filter to fulfillment so the order doesn't vanish
     setOrderFilter('fulfillment');
 
-    // Immediately open driver dispatch modal for this verified order
-    if (ord) {
-      setSchedulingOrder(ord);
-    }
+    setOrderActionNotice(
+      `Order #${ord?.orderNumber || ''} verified and marked Ready for Delivery! Order details forwarded to Azwari Admin Delivery Dispatch.`
+    );
+    setTimeout(() => setOrderActionNotice(null), 7000);
   };
 
   const handleRejectPayment = (orderId: string) => {
@@ -399,6 +412,10 @@ export const SupplierView: React.FC = () => {
       alert('Please enter your transaction reference slip code.');
       return;
     }
+    if (!platformFeeScreenshotUrl) {
+      alert('Please attach and upload your platform fee payment transfer screenshot receipt before submitting.');
+      return;
+    }
 
     setSettlingPlatformFee(true);
     try {
@@ -423,6 +440,10 @@ export const SupplierView: React.FC = () => {
     e.preventDefault();
     if (!settlingAgentId || !payoutReference.trim()) {
       alert('Please provide the transaction reference slip code.');
+      return;
+    }
+    if (!payoutScreenshotUrl) {
+      alert('Please attach and upload your payment transfer screenshot receipt before submitting.');
       return;
     }
 
@@ -959,14 +980,24 @@ export const SupplierView: React.FC = () => {
                                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-800 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-md">
                                       <span>SOLD OUT IN SHOP</span>
                                     </span>
+                                  ) : order.orderStatus === 'payment_verified' || order.orderStatus === 'confirmed' ? (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                      <Package className="w-3 h-3 text-emerald-600" />
+                                      <span>READY FOR DELIVERY</span>
+                                    </span>
+                                  ) : order.orderStatus === 'out_for_delivery' || order.orderStatus === 'scheduled' ? (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                                      <Truck className="w-3 h-3 text-amber-600" />
+                                      <span>OUT FOR DELIVERY</span>
+                                    </span>
                                   ) : (
                                     <span className="font-semibold text-slate-800 block text-xs">
-                                      {order.orderStatus.replace('_', ' ').toUpperCase()}
+                                      {order.orderStatus.replace(/_/g, ' ').toUpperCase()}
                                     </span>
                                   )}
                                   {order.delivery.assignedDriverName && (
                                     <span className="text-[10px] text-slate-500 block">
-                                      Driver: {order.delivery.assignedDriverName}
+                                      Courier: {order.delivery.assignedDriverName}
                                     </span>
                                   )}
                                 </td>
@@ -1010,29 +1041,29 @@ export const SupplierView: React.FC = () => {
                                     {order.orderStatus === 'payment_review' && (
                                       <button
                                         onClick={() => setVerifyingOrder(order)}
-                                        className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs shadow-xs"
+                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs shadow-xs cursor-pointer"
                                       >
-                                        Verify Slip
+                                        <Eye className="w-3.5 h-3.5 text-white" />
+                                        <span>Review & Mark Ready</span>
                                       </button>
                                     )}
 
-                                    {order.orderStatus === 'payment_verified' && (
+                                    {(order.orderStatus === 'payment_verified' || order.orderStatus === 'confirmed' || order.orderStatus === 'scheduled') && (
                                       <button
-                                        onClick={() => setSchedulingOrder(order)}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs shadow-xs"
+                                        onClick={() => {
+                                          const confirmDispatch = window.confirm(
+                                            `Has the courier arrived and picked up package #${order.orderNumber} from your shop? Clicking OK will mark it Out for Delivery and notify the customer.`
+                                          );
+                                          if (confirmDispatch) {
+                                            dispatchOrder(order.id);
+                                            setOrderActionNotice(`Order #${order.orderNumber} handed to courier and marked Out for Delivery!`);
+                                            setTimeout(() => setOrderActionNotice(null), 6000);
+                                          }
+                                        }}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs shadow-xs cursor-pointer transition-colors"
                                       >
                                         <Truck className="w-3.5 h-3.5 text-white" />
-                                        <span>Assign Driver & Dispatch</span>
-                                      </button>
-                                    )}
-
-                                    {order.orderStatus === 'scheduled' && (
-                                      <button
-                                        onClick={() => dispatchOrder(order.id)}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-lg text-xs shadow-xs"
-                                      >
-                                        <Truck className="w-3.5 h-3.5 text-white" />
-                                        <span>Dispatch to Driver</span>
+                                        <span>Out for Delivery</span>
                                       </button>
                                     )}
 
@@ -1505,157 +1536,190 @@ export const SupplierView: React.FC = () => {
       )}
 
       {/* ============================================================ */}
-      {/* MODAL: VERIFY CUSTOMER PAYMENT EVIDENCE */}
+      {/* MODAL: VERIFY CUSTOMER PAYMENT EVIDENCE & READY FOR DELIVERY */}
       {/* ============================================================ */}
       {verifyingOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-          <div className="glass-modal w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl border border-white/90 flex flex-col min-h-0 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/80 bg-white/80 backdrop-blur-md shrink-0">
-              <h3 className="text-sm font-bold text-slate-900">
-                {t('supplier.reviewSlipTitle')}
-              </h3>
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white w-full max-w-4xl lg:max-w-5xl max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col min-h-0 overflow-hidden animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-md shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                  <FileCheck className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Review Payment Slip & Ready for Delivery
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Order #{verifyingOrder.orderNumber} · Customer: {verifyingOrder.buyerName}
+                  </p>
+                </div>
+              </div>
               <button
                 onClick={() => setVerifyingOrder(null)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
-              <div className="p-4 glass-card rounded-2xl border border-slate-200/80 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Order Ref:</span>
-                  <span className="font-mono font-bold text-slate-900">{verifyingOrder.orderNumber}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Customer Name:</span>
-                  <span className="font-semibold text-slate-800">{verifyingOrder.buyerName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Total Due:</span>
-                  <span className="font-mono-numbers font-bold text-slate-900">
-                    ETB {verifyingOrder.totalAmount.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-slate-200/80 pt-2">
-                  <span className="text-slate-500">Provider & Account:</span>
-                  <span className="font-medium text-slate-800">
-                    {verifyingOrder.selectedPaymentAccount.provider} ({verifyingOrder.selectedPaymentAccount.accountNumber})
-                  </span>
-                </div>
-              </div>
+            {/* Modal Body: Two-Column Responsive Grid with Smooth Scroll */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                {/* Left Column: Transaction Details & Verifications */}
+                <div className="space-y-4">
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">Order Reference:</span>
+                      <span className="font-mono font-bold text-slate-900">{verifyingOrder.orderNumber}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">Buyer Name:</span>
+                      <span className="font-semibold text-slate-800">{verifyingOrder.buyerName}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">Buyer Phone:</span>
+                      <span className="font-mono text-slate-800">{verifyingOrder.buyerPhone}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500">Total Due:</span>
+                      <span className="font-mono font-bold text-slate-900 text-sm">
+                        ETB {verifyingOrder.totalAmount.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-t border-slate-200/80 pt-2">
+                      <span className="text-slate-500">Target Bank / Provider:</span>
+                      <span className="font-medium text-slate-800">
+                        {verifyingOrder.selectedPaymentAccount.provider} ({verifyingOrder.selectedPaymentAccount.accountNumber})
+                      </span>
+                    </div>
+                  </div>
 
-              {verifyingOrder.evidence ? (
-                <div className="p-4 glass-card-subtle border border-slate-200/80 rounded-2xl space-y-3">
-                  <span className="text-xs font-bold text-slate-900 block">
-                    Submitted Evidence Details
-                  </span>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-600">Transaction Reference:</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      {verifyingOrder.evidence.transactionReference}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-600">Amount Transferred:</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      ETB {verifyingOrder.evidence.amountShown.toLocaleString()}
-                    </span>
-                  </div>
-                  {verifyingOrder.evidence.receiptNote && (
-                    <div className="text-xs text-slate-700 italic pt-1 border-t border-slate-200">
-                      Note from buyer: "{verifyingOrder.evidence.receiptNote}"
+                  {verifyingOrder.evidence ? (
+                    <div className="p-4 bg-white border border-slate-200 rounded-2xl space-y-2.5 text-xs shadow-2xs">
+                      <span className="font-bold text-slate-900 block text-xs">
+                        Customer Transfer Reference
+                      </span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-600">Transaction Slip Code:</span>
+                        <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">
+                          {verifyingOrder.evidence.transactionReference}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-slate-600">Amount Claimed:</span>
+                        <span className="font-mono font-bold text-slate-900">
+                          ETB {verifyingOrder.evidence.amountShown.toLocaleString()}
+                        </span>
+                      </div>
+                      {verifyingOrder.evidence.receiptNote && (
+                        <div className="text-xs text-slate-700 italic pt-1 border-t border-slate-100">
+                          Note from buyer: &ldquo;{verifyingOrder.evidence.receiptNote}&rdquo;
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-500 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                      No electronic slip reference submitted.
                     </div>
                   )}
 
-                  {verifyingOrder.evidence.receiptMockImage && (
-                    <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-slate-800">Payment Screenshot Receipt:</span>
-                        <a
-                          href={verifyingOrder.evidence.receiptMockImage}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-emerald-700 font-semibold hover:underline flex items-center gap-1"
-                        >
-                          <span>Open full size</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center max-h-56 sm:max-h-72">
-                        <img
-                          src={verifyingOrder.evidence.receiptMockImage}
-                          alt="Customer payment screenshot"
-                          className="max-h-56 sm:max-h-72 w-full object-contain cursor-pointer hover:opacity-95 transition-opacity"
-                          onClick={() => window.open(verifyingOrder.evidence?.receiptMockImage, '_blank')}
-                        />
-                      </div>
+                  <div className="text-[11px] text-slate-600 flex items-start gap-2 p-3 bg-amber-50/70 border border-amber-200 rounded-xl">
+                    <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>Cross-check this slip reference against your live CBE / Telebirr statement. Approving moves the order to <strong>Ready for Delivery</strong> for central courier pickup.</span>
+                  </div>
+
+                  {showRejectInput && (
+                    <div className="space-y-1.5 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl animate-in fade-in duration-150">
+                      <label className="block text-xs font-semibold text-rose-900">
+                        Rejection Reason (sent directly to customer via SMS):
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Transaction reference not found in bank statement"
+                        value={rejectionReason}
+                        onChange={(e) => setRejectionReason(e.target.value)}
+                        className="w-full text-xs rounded-xl border border-rose-300 px-3 py-2 text-slate-900 bg-white focus:outline-hidden focus:ring-2 focus:ring-rose-500"
+                      />
                     </div>
                   )}
                 </div>
-              ) : (
-                <div className="text-xs text-slate-500">No evidence details submitted.</div>
-              )}
 
-              <div className="text-[11px] text-slate-600 flex items-start gap-1.5 p-3 glass-card-subtle border border-amber-200/80 rounded-xl">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
-                <span>Compare the above transaction reference against your actual bank or Telebirr statement before confirming. Do not approve without checking bank transaction logs.</span>
-              </div>
-
-              {showRejectInput && (
+                {/* Right Column: Customer Payment Slip Image */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium text-slate-700">
-                    Rejection Reason (will be sent to buyer via SMS):
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Transaction reference TX... not found in bank records"
-                    value={rejectionReason}
-                    onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
-                  />
-                </div>
-              )}
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-800">Customer Transfer Screenshot</span>
+                    {verifyingOrder.evidence?.receiptMockImage && (
+                      <a
+                        href={verifyingOrder.evidence.receiptMockImage}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-800 hover:text-slate-950 font-semibold underline flex items-center gap-1"
+                      >
+                        <span>Full Size</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
 
+                  {verifyingOrder.evidence?.receiptMockImage ? (
+                    <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100/80 flex items-center justify-center max-h-[380px] p-2">
+                      <img
+                        src={verifyingOrder.evidence.receiptMockImage}
+                        alt="Customer payment screenshot"
+                        className="max-h-[360px] w-full object-contain rounded-xl cursor-pointer hover:opacity-95 transition-opacity"
+                        onClick={() => window.open(verifyingOrder.evidence?.receiptMockImage, '_blank')}
+                      />
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-12 text-center text-xs text-slate-400">
+                      <FileCheck className="w-8 h-8 text-slate-300 mb-2" />
+                      <span>No screenshot attached by buyer.</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            <div className="sticky bottom-0 p-4 bg-white/95 border-t border-slate-200 backdrop-blur-md flex items-center justify-end gap-3 shrink-0 shadow-xs">
-                {!showRejectInput ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setShowRejectInput(true)}
-                      className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50"
-                    >
-                      {t('supplier.rejectSlipBtn')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleConfirmPayment(verifyingOrder.id)}
-                      className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white"
-                    >
-                      {t('supplier.verifySlipBtn')}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setShowRejectInput(false)}
-                      className="px-3 py-2 text-xs text-slate-600"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRejectPayment(verifyingOrder.id)}
-                      className="px-4 py-2 text-xs font-semibold rounded-xl bg-rose-700 hover:bg-rose-600 text-white"
-                    >
-                      Send Rejection SMS
-                    </button>
-                  </>
-                )}
-              </div>
+            </div>
+
+            {/* Permanent Sticky Action Footer (Never Hidden Off-Screen) */}
+            <div className="shrink-0 p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between sm:justify-end gap-3">
+              {!showRejectInput ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowRejectInput(true)}
+                    className="px-4 py-2.5 text-xs font-semibold rounded-xl border border-rose-200 text-rose-700 bg-white hover:bg-rose-50 cursor-pointer transition-colors"
+                  >
+                    {t('supplier.rejectSlipBtn')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleConfirmPayment(verifyingOrder.id)}
+                    className="px-5 py-2.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>Ready for Delivery</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowRejectInput(false)}
+                    className="px-4 py-2.5 text-xs text-slate-600 hover:text-slate-800 cursor-pointer"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRejectPayment(verifyingOrder.id)}
+                    className="px-5 py-2.5 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs transition-colors"
+                  >
+                    Confirm Rejection
+                  </button>
+                </>
+              )}
+            </div>
             </div>
           </div>
         )}
@@ -1847,15 +1911,16 @@ export const SupplierView: React.FC = () => {
                   Transfer ETB {commissionsByAgent[settlingAgentId].netPayoutAmount.toLocaleString()} directly to the agent, then paste the official receipt or transaction reference code here. This permanently audits the payout.
                 </span>
               </div>
-              {/* Transfer Receipt Screenshot (Optional) */}
+              {/* Transfer Receipt Screenshot (Required) */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-700">
-                  Payment Transfer Screenshot (Optional)
+                <label className="block text-xs font-semibold text-slate-800">
+                  Payment Transfer Screenshot / Slip <span className="text-rose-600">*</span>
                 </label>
                 <div className="flex items-center gap-3">
                   <input
                     type="file"
                     accept="image/*"
+                    required
                     disabled={uploadingPayoutScreenshot}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
@@ -1979,13 +2044,14 @@ export const SupplierView: React.FC = () => {
 
               {/* Platform Fee Screenshot Upload */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-700">
-                  Transfer Receipt Screenshot (Recommended)
+                <label className="block text-xs font-semibold text-slate-800">
+                  Transfer Receipt Screenshot / Slip <span className="text-rose-600">*</span>
                 </label>
                 <div className="flex items-center gap-3">
                   <input
                     type="file"
                     accept="image/*"
+                    required
                     disabled={uploadingPlatformFeeScreenshot}
                     onChange={(e) => {
                       const file = e.target.files?.[0];

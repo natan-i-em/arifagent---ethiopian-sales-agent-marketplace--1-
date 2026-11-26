@@ -2,33 +2,35 @@
 
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { 
-  LayoutDashboard, 
-  Users, 
-  ShieldCheck, 
-  AlertTriangle, 
-  MessageSquareText, 
-  FileText, 
-  Coins, 
-  TrendingUp, 
-  Activity, 
-  UserPlus, 
-  Building2, 
-  ChevronRight, 
+import {
+  LayoutDashboard,
+  Users,
+  ShieldCheck,
+  AlertTriangle,
+  MessageSquareText,
+  FileText,
+  Coins,
+  TrendingUp,
+  Activity,
+  UserPlus,
+  Building2,
+  ChevronRight,
   X,
   Server,
-  Database
+  Database,
+  Truck
 } from 'lucide-react';
 
-export type AdminTab = 
-  | 'analytics' 
+export type AdminTab =
+  | 'analytics'
   | 'funnels'
-  | 'users' 
-  | 'verifications' 
-  | 'waitlist' 
-  | 'disputes' 
-  | 'sms' 
-  | 'audit' 
+  | 'deliveries'
+  | 'users'
+  | 'verifications'
+  | 'waitlist'
+  | 'disputes'
+  | 'sms'
+  | 'audit'
   | 'finances';
 
 interface AdminSidebarProps {
@@ -36,6 +38,7 @@ interface AdminSidebarProps {
   setActiveTab: (tab: AdminTab) => void;
   pendingVerificationsCount: number;
   pendingDisputesCount: number;
+  activeDeliveriesCount?: number;
   waitlistCount: number;
   usersCount: number;
   ordersCount: number;
@@ -49,6 +52,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   setActiveTab,
   pendingVerificationsCount,
   pendingDisputesCount,
+  activeDeliveriesCount = 0,
   waitlistCount,
   usersCount,
   ordersCount,
@@ -64,60 +68,67 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     badge?: number | string;
     badgeColor?: string;
   }[] = [
-    {
-      id: 'analytics',
-      label: t('adminSidebar.analytics'),
-      icon: TrendingUp,
-    },
-    {
-      id: 'funnels',
-      label: 'User Journey & Funnels',
-      icon: Activity,
-    },
-    {
-      id: 'users',
-      label: t('adminSidebar.users'),
-      icon: Users,
-      badge: usersCount,
-      badgeColor: 'bg-slate-200 text-slate-800',
-    },
-    {
-      id: 'verifications',
-      label: t('adminSidebar.verifications'),
-      icon: ShieldCheck,
-      badge: pendingVerificationsCount > 0 ? `${pendingVerificationsCount} pending` : undefined,
-      badgeColor: 'bg-amber-500 text-white font-bold',
-    },
-    {
-      id: 'waitlist',
-      label: t('adminSidebar.waitlist'),
-      icon: UserPlus,
-      badge: waitlistCount > 0 ? waitlistCount : undefined,
-      badgeColor: 'bg-slate-200 text-slate-800',
-    },
-    {
-      id: 'disputes',
-      label: t('adminSidebar.disputes'),
-      icon: AlertTriangle,
-      badge: pendingDisputesCount > 0 ? `${pendingDisputesCount} review` : undefined,
-      badgeColor: 'bg-rose-600 text-white font-bold',
-    },
-    {
-      id: 'sms',
-      label: t('adminSidebar.sms'),
-      icon: MessageSquareText,
-    },
-    {
-      id: 'audit',
-      label: 'Audit Trail Logs',
-      icon: FileText,
-    },
-    {
-      id: 'finances',
-      label: 'Platform Fees & Payouts (20%)',
-      icon: Coins,
-    },
-  ];
+      {
+        id: 'analytics',
+        label: t('adminSidebar.analytics'),
+        icon: TrendingUp,
+      },
+      {
+        id: 'funnels',
+        label: 'User Journey & Funnels',
+        icon: Activity,
+      },
+      {
+        id: 'deliveries',
+        label: 'Orders for Delivery',
+        icon: Truck,
+        badge: activeDeliveriesCount > 0 ? `${activeDeliveriesCount} ready` : undefined,
+        badgeColor: 'bg-emerald-600 text-white font-bold',
+      },
+      {
+        id: 'users',
+        label: t('adminSidebar.users'),
+        icon: Users,
+        badge: usersCount,
+        badgeColor: 'bg-slate-200 text-slate-800',
+      },
+      {
+        id: 'verifications',
+        label: t('adminSidebar.verifications'),
+        icon: ShieldCheck,
+        badge: pendingVerificationsCount > 0 ? `${pendingVerificationsCount} pending` : undefined,
+        badgeColor: 'bg-amber-500 text-white font-bold',
+      },
+      {
+        id: 'waitlist',
+        label: t('adminSidebar.waitlist'),
+        icon: UserPlus,
+        badge: waitlistCount > 0 ? waitlistCount : undefined,
+        badgeColor: 'bg-slate-200 text-slate-800',
+      },
+      {
+        id: 'disputes',
+        label: t('adminSidebar.disputes'),
+        icon: AlertTriangle,
+        badge: pendingDisputesCount > 0 ? `${pendingDisputesCount} review` : undefined,
+        badgeColor: 'bg-rose-600 text-white font-bold',
+      },
+      {
+        id: 'sms',
+        label: t('adminSidebar.sms'),
+        icon: MessageSquareText,
+      },
+      {
+        id: 'audit',
+        label: 'Audit Trail Logs',
+        icon: FileText,
+      },
+      {
+        id: 'finances',
+        label: 'Platform Fees & Payouts (20%)',
+        icon: Coins,
+      },
+    ];
 
   const handleSelectTab = (tab: AdminTab) => {
     setActiveTab(tab);
@@ -165,11 +176,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleSelectTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
-                  isActive
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${isActive
                     ? 'bg-slate-900 text-white shadow-xs font-semibold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5 truncate">
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
@@ -177,9 +187,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 </div>
                 {item.badge !== undefined && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${
-                      isActive ? 'bg-slate-800 text-white border border-slate-700' : item.badgeColor || 'bg-slate-200 text-slate-700'
-                    }`}
+                    className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${isActive ? 'bg-slate-800 text-white border border-slate-700' : item.badgeColor || 'bg-slate-200 text-slate-700'
+                      }`}
                   >
                     {item.badge}
                   </span>

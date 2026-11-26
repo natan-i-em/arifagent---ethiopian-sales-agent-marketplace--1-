@@ -115,7 +115,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(() => {
+    try {
+      const saved = sessionStore.getItem(STORAGE_KEY);
+      return !saved;
+    } catch {
+      return false;
+    }
+  });
 
   const [currentView, setCurrentViewState] = useState<AppView>(() => {
     if (typeof window !== 'undefined') {
@@ -166,13 +173,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const dismissPermissionError = () => setPermissionError(null);
 
-  // Sync Auth state with backend
+  // Sync Auth state directly with backend (no blocking third-party auth roundtrips)
   useEffect(() => {
     const fetchSessionUser = async () => {
       try {
         const token = sessionStore.getItem('azwari_auth_token') || (typeof window !== 'undefined' ? window.localStorage.getItem('azwari_auth_token') : null);
-        const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-        if (sessionData?.session?.access_token || token) {
+        if (token) {
           const res = await authApi.getMe();
           if (res?.success && res.user) {
             const formattedUser: AuthUser = {
@@ -191,6 +197,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (formattedUser.salespersonId) setSelectedSalespersonId(formattedUser.salespersonId);
             sessionStore.setItem(STORAGE_KEY, JSON.stringify(formattedUser));
           }
+        } else {
+          setIsAuthLoading(false);
         }
       } catch (e) {
         console.warn('[AuthContext] Session fetch notice:', e);

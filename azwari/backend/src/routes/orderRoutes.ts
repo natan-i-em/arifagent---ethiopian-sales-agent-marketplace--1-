@@ -86,6 +86,9 @@ export const formatOrderForFrontend = (o: any) => {
     publicAccessToken: o.publicAccessToken,
     supplierId: o.businessId,
     supplierName: o.business?.name || 'Merchant Supplier',
+    supplierPhone: o.business?.phone || '',
+    supplierSubcity: o.business?.subcity || '',
+    supplierSpecificLocation: o.business?.specificLocation || '',
     salespersonId: o.salesPartnerId,
     salespersonName: o.salesPartner?.fullName || 'Sales Agent',
     salespersonPhone: o.salesPartner?.phone || '',
@@ -1572,13 +1575,17 @@ orderRouter.post(
         return;
       }
 
+      const updateData: any = {
+        status: 'DISPATCHED',
+        dispatchedAt: new Date(),
+        deliveryNotes: body.notes ? `${order.deliveryNotes || ''} | ${body.notes}` : order.deliveryNotes,
+      };
+      if (body.assignedDriverName) updateData.assignedDriverName = body.assignedDriverName;
+      if (body.assignedDriverPhone) updateData.assignedDriverPhone = body.assignedDriverPhone;
+
       const updated = await prisma.order.update({
         where: { id },
-        data: {
-          status: 'DISPATCHED',
-          dispatchedAt: new Date(),
-          deliveryNotes: body.notes ? `${order.deliveryNotes || ''} | ${body.notes}` : order.deliveryNotes,
-        },
+        data: updateData,
         include: {
           items: { include: { product: true, variant: true } },
           paymentReceipts: { orderBy: { createdAt: 'desc' } },

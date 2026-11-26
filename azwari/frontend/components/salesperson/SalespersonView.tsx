@@ -124,16 +124,30 @@ export const SalespersonView: React.FC = () => {
   };
 
   const agentOrders = useMemo(() => {
-    return orders.filter((o) => o.salespersonId === currentAgent.id);
-  }, [orders, currentAgent.id]);
+    const agentIds = new Set([
+      currentAgent.id,
+      currentUser?.salespersonId,
+      currentUser?.id,
+      selectedSalespersonId,
+    ].filter(Boolean));
+    return orders.filter((o) => agentIds.has(o.salespersonId));
+  }, [orders, currentAgent.id, currentUser?.salespersonId, currentUser?.id, selectedSalespersonId]);
 
   const agentLedger = useMemo(() => {
-    return commissionLedger.filter((l) => l.salespersonId === currentAgent.id);
-  }, [commissionLedger, currentAgent.id]);
+    const agentIds = new Set([
+      currentAgent.id,
+      currentUser?.salespersonId,
+      currentUser?.id,
+      selectedSalespersonId,
+    ].filter(Boolean));
+    return commissionLedger.filter((l) => agentIds.has(l.salespersonId));
+  }, [commissionLedger, currentAgent.id, currentUser?.salespersonId, currentUser?.id, selectedSalespersonId]);
+
   const inFulfillmentOrders = useMemo(() => {
     return agentOrders.filter(
       (o) =>
         o.orderStatus !== 'cancelled' &&
+        o.orderStatus !== 'cancelled_out_of_stock' &&
         o.orderStatus !== 'disputed' &&
         o.orderStatus !== 'delivered' &&
         o.orderStatus !== 'completed'
@@ -150,6 +164,7 @@ export const SalespersonView: React.FC = () => {
     (sum, o) => sum + (Number(o.agreedCommissionAmount) || 0),
     0
   );
+  // Net 80% commission to sales agent after 20% platform cut
   const livePendingCommissions = computedPendingGross > 0
     ? Math.round((computedPendingGross * 0.8) * 100) / 100
     : (Number(currentAgent.pendingCommissions || 0) > 0 ? Math.round(Number(currentAgent.pendingCommissions) * 0.8 * 100) / 100 : 0);
@@ -313,7 +328,7 @@ export const SalespersonView: React.FC = () => {
               </div>
 
               {/* Financial KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="glass-card p-6 rounded-3xl border border-white/90 shadow-2xs">
                   <span className="text-xs text-slate-500 block mb-1">{t('agent.totalEarned')}</span>
                   <div className="font-mono-numbers font-bold text-2xl text-slate-900">
@@ -329,24 +344,16 @@ export const SalespersonView: React.FC = () => {
                   className="glass-card-hover p-6 rounded-3xl border border-amber-500/30 cursor-pointer bg-gradient-to-br from-white via-white to-amber-50/40 shadow-2xs"
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-slate-500 block font-medium">{t('agent.pendingCommission')}</span>
-                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Active Orders</span>
+                    <span className="text-xs text-slate-700 block font-semibold">{t('agent.pendingCommission')}</span>
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
+                      {inFulfillmentOrders.length} Active {inFulfillmentOrders.length === 1 ? 'Order' : 'Orders'}
+                    </span>
                   </div>
                   <div className="font-mono-numbers font-bold text-2xl text-amber-800">
                     ETB {livePendingCommissions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
-                  <span className="text-[11px] text-amber-700 font-bold mt-1 flex items-center gap-1">
-                    View commission settlements →
-                  </span>
-                </div>
-
-                <div className="glass-card p-6 rounded-3xl border border-white/90 shadow-2xs">
-                  <span className="text-xs text-slate-500 block mb-1">{t('agent.eligibleSettlement')}</span>
-                  <div className="font-mono-numbers font-bold text-2xl text-emerald-800">
-                    ETB {currentAgent.paidCommissions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </div>
-                  <span className="text-[11px] text-slate-400 mt-1 block">
-                    Settled to {currentAgent.payoutDestination?.provider || 'Telebirr/CBE'}
+                  <span className="text-[11px] text-amber-700 font-semibold mt-1 flex items-center gap-1">
+                    Commission Settlement Details →
                   </span>
                 </div>
               </div>

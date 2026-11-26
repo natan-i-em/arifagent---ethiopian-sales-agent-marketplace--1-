@@ -4,7 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '../../context/AppContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
-import { commissionsApi, analyticsApi } from '../../lib/api';
+import { commissionsApi, analyticsApi, ordersApi } from '../../lib/api';
+import { Order } from '../../types';
 import { 
   ShieldCheck, 
   Building2, 
@@ -43,7 +44,12 @@ import {
   Globe,
   Zap,
   Check,
-  AlertCircle
+  AlertCircle,
+  Truck,
+  Package,
+  Printer,
+  Eye,
+  X
 } from 'lucide-react';
 
 interface UnifiedUser {
@@ -83,7 +89,7 @@ export const AdminView: React.FC = () => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab') as AdminTab;
-      const validTabs: AdminTab[] = ['analytics', 'funnels', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
+      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
       if (validTabs.includes(tabParam)) return tabParam;
     }
     return 'analytics';
@@ -104,7 +110,7 @@ export const AdminView: React.FC = () => {
     const handleTabPop = () => {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab') as AdminTab;
-      const validTabs: AdminTab[] = ['analytics', 'funnels', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
+      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
       if (tabParam && validTabs.includes(tabParam)) setActiveTabState(tabParam);
     };
     window.addEventListener('popstate', handleTabPop);
@@ -378,6 +384,200 @@ export const AdminView: React.FC = () => {
     setDisputeNote('');
   };
 
+  // Deliveries Tab State & Computations
+  const [deliveryFilter, setDeliveryFilter] = useState<'all' | 'ready' | 'out_for_delivery' | 'delivered'>('all');
+  const [deliverySearch, setDeliverySearch] = useState('');
+  const [selectedOrderForDispatch, setSelectedOrderForDispatch] = useState<Order | null>(null);
+  const [driverNameInput, setDriverNameInput] = useState('');
+  const [driverPhoneInput, setDriverPhoneInput] = useState('+251 9');
+  const [dispatchNotesInput, setDispatchNotesInput] = useState('');
+  const [isDispatching, setIsDispatching] = useState(false);
+  const [isDeliveringId, setIsDeliveringId] = useState<string | null>(null);
+  const [slipPreviewUrl, setSlipPreviewUrl] = useState<string | null>(null);
+
+  const activeDeliveryOrders = useMemo(() => {
+    return orders.filter((o) =>
+      ['payment_verified', 'confirmed', 'scheduled', 'out_for_delivery'].includes(o.orderStatus)
+    );
+  }, [orders]);
+
+  const allDeliveryOrders = useMemo(() => {
+    return orders.filter((o) =>
+      ['payment_verified', 'confirmed', 'scheduled', 'out_for_delivery', 'delivered'].includes(o.orderStatus)
+    );
+  }, [orders]);
+
+  const filteredDeliveryOrders = useMemo(() => {
+    return allDeliveryOrders.filter((o) => {
+      // Status filter
+      if (deliveryFilter === 'ready' && !['payment_verified', 'confirmed', 'scheduled'].includes(o.orderStatus)) return false;
+      if (deliveryFilter === 'out_for_delivery' && o.orderStatus !== 'out_for_delivery') return false;
+      if (deliveryFilter === 'delivered' && o.orderStatus !== 'delivered') return false;
+
+      // Search filter
+      if (deliverySearch.trim()) {
+        const q = deliverySearch.toLowerCase();
+        const biz = businesses.find((b) => b.id === o.supplierId);
+        const matchNumber = o.orderNumber.toLowerCase().includes(q);
+        const matchBuyer = (o.buyerName || '').toLowerCase().includes(q) || (o.buyerPhone || '').includes(q);
+        const matchSupplier = (o.supplierName || '').toLowerCase().includes(q) || (biz?.phone || '').includes(q);
+        const matchSubcity = (o.delivery?.subcity || '').toLowerCase().includes(q);
+        const matchAgent = (o.salespersonName || '').toLowerCase().includes(q);
+        return matchNumber || matchBuyer || matchSupplier || matchSubcity || matchAgent;
+      }
+      return true;
+    });
+  }, [allDeliveryOrders, deliveryFilter, deliverySearch, businesses]);
+
+  const handleDispatchOrder = async () => {
+    if (!selectedOrderForDispatch) return;
+    setIsDispatching(true);
+    try {
+      const res = await ordersApi.dispatch(
+        selectedOrderForDispatch.id,
+        dispatchNotesInput.trim() || undefined,
+        driverNameInput.trim() || undefined,
+        driverPhoneInput.trim() || undefined
+      );
+      if (res.success) {
+        setToastMsg({ text: `Order #${selectedOrderForDispatch.orderNumber} successfully dispatched out for delivery!`, type: 'success' });
+        setSelectedOrderForDispatch(null);
+        setDriverNameInput('');
+        setDriverPhoneInput('+251 9');
+        setDispatchNotesInput('');
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      } else {
+        setToastMsg({ text: res.error || 'Failed to dispatch order', type: 'error' });
+      }
+    } catch (err: any) {
+      setToastMsg({ text: err.message || 'Network error dispatching order', type: 'error' });
+    } finally {
+      setIsDispatching(false);
+    }
+  };
+
+  const handleMarkDelivered = async (orderId: string, orderNumber: string) => {
+    if (!window.confirm(`Confirm delivery for Order #${orderNumber}? This will mark it delivered and finalize settlement eligibility.`)) return;
+    setIsDeliveringId(orderId);
+    try {
+      const res = await ordersApi.deliver(orderId, 'Verified and delivered by Azwari Admin');
+      if (res.success) {
+        setToastMsg({ text: `Order #${orderNumber} marked as delivered!`, type: 'success' });
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      } else {
+        setToastMsg({ text: res.error || 'Failed to mark order delivered', type: 'error' });
+      }
+    } catch (err: any) {
+      setToastMsg({ text: err.message || 'Error marking delivered', type: 'error' });
+    } finally {
+      setIsDeliveringId(null);
+    }
+  };
+
+  const handlePrintWaybill = (order: Order) => {
+    const biz = businesses.find((b) => b.id === order.supplierId);
+    const merchantPhone = order.supplierPhone || biz?.phone || '—';
+    const merchantLocation = `${order.supplierSubcity || biz?.subcity || 'Addis Ababa'} - ${order.supplierSpecificLocation || biz?.specificLocation || 'Merchant Shop'}`;
+    const customerPhone = order.buyerPhone || order.delivery?.recipientPhone || '—';
+    const customerLocation = `${order.delivery?.subcity || 'Addis Ababa'} - ${order.delivery?.specificAddress || 'Specific Landmark'}`;
+    
+    const printWindow = window.open('', '_blank', 'width=800,height=900');
+    if (!printWindow) return;
+    
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Waybill - ${order.orderNumber}</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 28px; color: #0f172a; margin: 0; }
+          .header { border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; }
+          .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+          .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; background: #f8fafc; }
+          .box h4 { margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; }
+          .box p { margin: 4px 0; font-size: 13px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; font-size: 13px; }
+          th { background: #f1f5f9; font-weight: 600; }
+          .total { font-size: 15px; font-weight: bold; text-align: right; padding: 12px; }
+          .sign { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+          .sign-line { border-top: 1px dashed #64748b; padding-top: 8px; font-size: 12px; color: #64748b; text-align: center; }
+          @media print { button { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800;">AZWARI DISPATCH WAYBILL</h1>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #64748b;">Ethiopian Multi-Party Sales & Fulfillment Network</p>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 16px; font-weight: bold; font-family: monospace;">${order.orderNumber}</div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Date: ${new Date(order.createdAt).toLocaleDateString()}</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="box">
+            <h4>1. Pickup Information (Merchant)</h4>
+            <p><strong>Merchant:</strong> ${order.supplierName}</p>
+            <p><strong>Phone:</strong> ${merchantPhone}</p>
+            <p><strong>Location:</strong> ${merchantLocation}</p>
+          </div>
+          <div class="box">
+            <h4>2. Drop-off Information (Customer)</h4>
+            <p><strong>Customer:</strong> ${order.buyerName || order.delivery?.recipientName}</p>
+            <p><strong>Phone:</strong> ${customerPhone}</p>
+            <p><strong>Delivery Address:</strong> ${customerLocation}</p>
+            <p><strong>Preferred Slot:</strong> ${order.delivery?.preferredDate || 'Standard'} (${order.delivery?.preferredTimeSlot || 'Anytime'})</p>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item Description</th>
+              <th style="width: 70px; text-align: center;">Qty</th>
+              <th style="width: 120px; text-align: right;">Unit Price</th>
+              <th style="width: 130px; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${order.items.map((it) => `
+              <tr>
+                <td>${it.productName} ${it.variantName ? `<span style="color: #64748b;">(${it.variantName})</span>` : ''}</td>
+                <td style="text-align: center;">${it.quantity}</td>
+                <td style="text-align: right;">ETB ${it.unitPrice.toLocaleString()}</td>
+                <td style="text-align: right; font-weight: 600;">ETB ${it.lineSubtotal.toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="total">
+          Subtotal: ETB ${order.subtotal.toLocaleString()} | Delivery Fee: ETB ${order.deliveryFee.toLocaleString()} | 
+          <span style="font-size: 17px; color: #047857;">Total: ETB ${order.totalAmount.toLocaleString()}</span>
+        </div>
+
+        <div class="box" style="margin-top: 14px;">
+          <p><strong>Courier:</strong> ${order.delivery?.assignedDriverName || 'Azwari Platform Courier'} · Phone: ${order.delivery?.assignedDriverPhone || '—'}</p>
+          <p><strong>Instructions / Remarks:</strong> ${order.delivery?.specialInstructions || 'Handle package with care.'}</p>
+        </div>
+
+        <div class="sign">
+          <div><div class="sign-line">Merchant Handover Signature & Date</div></div>
+          <div><div class="sign-line">Customer Delivery Receipt Signature & Date</div></div>
+        </div>
+
+        <script>
+          window.onload = function() { window.print(); }
+        </script>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
   const filteredAuditLogs = auditLogs.filter(
     (log) =>
       log.description.toLowerCase().includes(auditSearch.toLowerCase()) ||
@@ -422,6 +622,7 @@ export const AdminView: React.FC = () => {
           setActiveTab={setActiveTab}
           pendingVerificationsCount={pendingVerifications.length}
           pendingDisputesCount={pendingDisputes.length}
+          activeDeliveriesCount={activeDeliveryOrders.length}
           waitlistCount={waitlistPending.length}
           usersCount={unifiedUsers.length}
           ordersCount={orders.length}
@@ -1279,7 +1480,306 @@ export const AdminView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: USERS DIRECTORY */}
+          {/* TAB: ORDERS FOR DELIVERY */}
+          {activeTab === 'deliveries' && (
+            <div className="space-y-6">
+              {/* Header Card */}
+              <div className="glass-card rounded-3xl border border-white/90 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Truck className="w-5 h-5 text-emerald-600" />
+                    Orders for Delivery & Courier Dispatch
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Track merchant packages ready for pickup, coordinate driver dispatches, and oversee door-to-door customer fulfillment.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                    <Package className="w-4 h-4 text-emerald-600" />
+                    <span>{orders.filter((o) => ['payment_verified', 'confirmed', 'scheduled'].includes(o.orderStatus)).length} Ready for Pickup</span>
+                  </div>
+                  <div className="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-amber-600" />
+                    <span>{orders.filter((o) => o.orderStatus === 'out_for_delivery').length} Out on Road</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Filters and Search Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                  <button
+                    onClick={() => setDeliveryFilter('all')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+                      deliveryFilter === 'all'
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    All Deliveries ({allDeliveryOrders.length})
+                  </button>
+                  <button
+                    onClick={() => setDeliveryFilter('ready')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                      deliveryFilter === 'ready'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Package className="w-3.5 h-3.5" />
+                    Ready for Pickup ({orders.filter((o) => ['payment_verified', 'confirmed', 'scheduled'].includes(o.orderStatus)).length})
+                  </button>
+                  <button
+                    onClick={() => setDeliveryFilter('out_for_delivery')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                      deliveryFilter === 'out_for_delivery'
+                        ? 'bg-amber-600 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    Out for Delivery ({orders.filter((o) => o.orderStatus === 'out_for_delivery').length})
+                  </button>
+                  <button
+                    onClick={() => setDeliveryFilter('delivered')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                      deliveryFilter === 'delivered'
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Delivered ({orders.filter((o) => o.orderStatus === 'delivered').length})
+                  </button>
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    placeholder="Search order #, merchant, buyer..."
+                    value={deliverySearch}
+                    onChange={(e) => setDeliverySearch(e.target.value)}
+                    className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 bg-slate-50"
+                  />
+                  {deliverySearch && (
+                    <button
+                      onClick={() => setDeliverySearch('')}
+                      className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Delivery Orders List */}
+              {filteredDeliveryOrders.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                    <Truck className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-slate-800">No Delivery Orders Found</h3>
+                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                    {deliverySearch
+                      ? `No orders matching "${deliverySearch}". Try a different keyword.`
+                      : 'When merchants verify customer payment slips and mark orders ready, delivery assignments will appear here.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredDeliveryOrders.map((ord) => {
+                    const biz = businesses.find((b) => b.id === ord.supplierId);
+                    const merchantPhone = ord.supplierPhone || biz?.phone || '';
+                    const merchantSubcity = ord.supplierSubcity || biz?.subcity || 'Addis Ababa';
+                    const merchantAddress = ord.supplierSpecificLocation || biz?.specificLocation || 'Direct Merchant Shop';
+                    const isReady = ['payment_verified', 'confirmed', 'scheduled'].includes(ord.orderStatus);
+                    const isOut = ord.orderStatus === 'out_for_delivery';
+                    const isDelivered = ord.orderStatus === 'delivered';
+
+                    return (
+                      <div
+                        key={ord.id}
+                        className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4 hover:border-slate-300 transition-colors"
+                      >
+                        {/* Top Bar */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono font-bold text-sm text-slate-900">
+                              {ord.orderNumber}
+                            </span>
+                            {isReady && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Package className="w-3.5 h-3.5" /> Ready for Pickup
+                              </span>
+                            )}
+                            {isOut && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <Truck className="w-3.5 h-3.5" /> Out for Delivery
+                              </span>
+                            )}
+                            {isDelivered && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-4 text-xs">
+                            <div className="text-slate-500">
+                              Placed: <span className="text-slate-700 font-medium">{new Date(ord.createdAt).toLocaleDateString()}</span>
+                            </div>
+                            <div className="font-mono-numbers font-bold text-sm text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
+                              ETB {Number(ord.totalAmount).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Two Columns: Merchant Pickup & Customer Drop-off */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Left: Merchant Pickup */}
+                          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <Building2 className="w-3.5 h-3.5 text-slate-600" /> Merchant Pickup
+                              </span>
+                              <span className="text-xs font-medium text-slate-700">{merchantSubcity}</span>
+                            </div>
+                            <div>
+                              <div className="text-sm font-semibold text-slate-900">{ord.supplierName}</div>
+                              <div className="text-xs text-slate-600 mt-0.5">{merchantAddress}</div>
+                            </div>
+                            <div className="pt-1">
+                              {merchantPhone ? (
+                                <a
+                                  href={`tel:${merchantPhone}`}
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/60"
+                                >
+                                  <Phone className="w-3 h-3" /> {merchantPhone}
+                                </a>
+                              ) : (
+                                <span className="text-xs text-slate-400">No phone provided</span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Right: Customer Drop-off */}
+                          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <MapPin className="w-3.5 h-3.5 text-indigo-600" /> Customer Drop-off
+                              </span>
+                              <span className="text-xs font-medium text-slate-700">{ord.delivery?.subcity || 'Addis Ababa'}</span>
+                            </div>
+                            <div>
+                              <div className="text-sm font-semibold text-slate-900">
+                                {ord.buyerName || ord.delivery?.recipientName}
+                              </div>
+                              <div className="text-xs text-slate-600 mt-0.5">
+                                {ord.delivery?.specificAddress || 'Specific destination landmark provided by customer'}
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              {ord.buyerPhone ? (
+                                <a
+                                  href={`tel:${ord.buyerPhone}`}
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/60"
+                                >
+                                  <Phone className="w-3 h-3" /> {ord.buyerPhone}
+                                </a>
+                              ) : (
+                                <span className="text-xs text-slate-400">No buyer phone</span>
+                              )}
+                              <span className="text-xs text-slate-500 flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-slate-400" />
+                                {ord.delivery?.preferredDate} ({ord.delivery?.preferredTimeSlot})
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Items & Fulfillment Summary */}
+                        <div className="p-3 bg-slate-100/70 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-700">
+                          <div className="space-y-1">
+                            <div className="font-medium text-slate-900">
+                              Items: {(ord.items || []).map((it) => `${it.quantity}x ${it.productName}${it.variantName ? ` (${it.variantName})` : ''}`).join(', ')}
+                            </div>
+                            <div className="text-slate-500 flex items-center gap-3">
+                              <span>Sales Agent: <strong className="text-slate-700">{ord.salespersonName}</strong></span>
+                              <span>·</span>
+                              <span>Net Commission: <strong className="text-emerald-700 font-mono">ETB {Math.round(ord.agreedCommissionAmount * 0.8).toLocaleString()}</strong></span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            {ord.evidence?.transactionReference && (
+                              <div className="font-mono text-[11px] bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700">
+                                Slip: {ord.evidence.transactionReference}
+                              </div>
+                            )}
+                            {ord.evidence?.receiptMockImage && (
+                              <button
+                                onClick={() => setSlipPreviewUrl(ord.evidence?.receiptMockImage || null)}
+                                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-slate-500" /> Slip
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Action Footer */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+                          <div className="text-xs text-slate-500">
+                            {ord.delivery?.assignedDriverName ? (
+                              <span>Courier: <strong className="text-slate-800">{ord.delivery.assignedDriverName}</strong> ({ord.delivery.assignedDriverPhone || 'No phone'})</span>
+                            ) : (
+                              <span className="text-slate-400 italic">No courier assigned yet</span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handlePrintWaybill(ord)}
+                              className="px-3 py-1.5 rounded-xl text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1.5 shadow-xs"
+                            >
+                              <Printer className="w-3.5 h-3.5 text-slate-500" /> Print Waybill
+                            </button>
+
+                            {isReady && (
+                              <button
+                                onClick={() => {
+                                  setSelectedOrderForDispatch(ord);
+                                  setDriverNameInput(ord.delivery?.assignedDriverName || '');
+                                  setDriverPhoneInput(ord.delivery?.assignedDriverPhone || '+251 9');
+                                  setDispatchNotesInput('');
+                                }}
+                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm transition-colors"
+                              >
+                                <Truck className="w-3.5 h-3.5" /> Dispatch Courier
+                              </button>
+                            )}
+
+                            {isOut && (
+                              <button
+                                onClick={() => handleMarkDelivered(ord.id, ord.orderNumber)}
+                                disabled={isDeliveringId === ord.id}
+                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                {isDeliveringId === ord.id ? 'Confirming...' : 'Mark Delivered'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           {activeTab === 'users' && (
             <div className="glass-card rounded-3xl border border-white/90 overflow-hidden space-y-4">
               {/* Directory Header with Search & Filter Tabs */}
@@ -2445,6 +2945,127 @@ export const AdminView: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Dispatch Courier Modal */}
+      {selectedOrderForDispatch && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Truck className="w-5 h-5 text-emerald-600" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  Dispatch Courier for #{selectedOrderForDispatch.orderNumber}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedOrderForDispatch(null)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div><strong>Pickup:</strong> {selectedOrderForDispatch.supplierName} ({selectedOrderForDispatch.supplierSubcity || 'Addis Ababa'})</div>
+              <div><strong>Deliver to:</strong> {selectedOrderForDispatch.buyerName} ({selectedOrderForDispatch.delivery?.subcity || 'Addis Ababa'})</div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Courier / Driver Full Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Abebe Kebede"
+                  value={driverNameInput}
+                  onChange={(e) => setDriverNameInput(e.target.value)}
+                  className="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Courier / Driver Phone Number
+                </label>
+                <input
+                  type="text"
+                  placeholder="+251 911 000000"
+                  value={driverPhoneInput}
+                  onChange={(e) => setDriverPhoneInput(e.target.value)}
+                  className="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  Dispatch Notes (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Collected from Merkato shop, dispatched on motorbike."
+                  value={dispatchNotesInput}
+                  onChange={(e) => setDispatchNotesInput(e.target.value)}
+                  className="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-900 resize-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setSelectedOrderForDispatch(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDispatching}
+                onClick={handleDispatchOrder}
+                className="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+              >
+                <Truck className="w-3.5 h-3.5" />
+                {isDispatching ? 'Dispatching...' : 'Confirm Dispatch'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Slip Image Preview Modal */}
+      {slipPreviewUrl && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-5 shadow-2xl space-y-3 animate-in fade-in">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                Bank / Telebirr Payment Slip
+              </h4>
+              <button
+                onClick={() => setSlipPreviewUrl(null)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="max-h-[70vh] overflow-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2">
+              <img
+                src={slipPreviewUrl}
+                alt="Payment Slip"
+                className="max-h-[65vh] w-auto object-contain rounded-xl shadow-xs"
+              />
+            </div>
+            <div className="text-right">
+              <button
+                onClick={() => setSlipPreviewUrl(null)}
+                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Interactive Portal Notification Toast */}
       {toastMsg && (
         <div

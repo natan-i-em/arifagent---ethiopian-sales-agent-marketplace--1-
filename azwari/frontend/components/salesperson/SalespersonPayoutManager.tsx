@@ -71,12 +71,15 @@ export const SalespersonPayoutManager: React.FC<SalespersonPayoutManagerProps> =
   // Real eligible amount owed by merchant right now = delivered net minus already paid
   const computedEligibleNet = Math.max(0, Math.round((deliveredNet - effectivePaid) * 100) / 100);
 
-  const eligibleEtb = eligibleAmount !== undefined ? Math.max(0, eligibleAmount) : computedEligibleNet;
+  const eligibleEtb = (eligibleAmount !== undefined && eligibleAmount > 0)
+    ? eligibleAmount
+    : (computedEligibleNet > 0 ? computedEligibleNet : (Number(currentAgent.eligibleCommissions || 0) > 0 ? Math.round(Number(currentAgent.eligibleCommissions) * 0.8 * 100) / 100 : 0));
 
   // 2. Placed & active fulfillment orders (earned commission pending customer delivery)
   const inFulfillmentOrders = orders.filter(
     (o) =>
       o.orderStatus !== 'cancelled' &&
+      o.orderStatus !== 'cancelled_out_of_stock' &&
       o.orderStatus !== 'disputed' &&
       o.orderStatus !== 'delivered' &&
       o.orderStatus !== 'completed'
@@ -89,7 +92,9 @@ export const SalespersonPayoutManager: React.FC<SalespersonPayoutManagerProps> =
     ? Math.round((dynamicPendingGross * 0.8) * 100) / 100
     : (Number(currentAgent.pendingCommissions || 0) > 0 ? Math.round(Number(currentAgent.pendingCommissions) * 0.8 * 100) / 100 : 0);
 
-  const pendingEtb = pendingAmount !== undefined ? pendingAmount : computedPendingNet;
+  const pendingEtb = (pendingAmount !== undefined && pendingAmount > 0)
+    ? pendingAmount
+    : (computedPendingNet > 0 ? computedPendingNet : (Number(currentAgent.pendingCommissions || 0) > 0 ? Math.round(Number(currentAgent.pendingCommissions) * 0.8 * 100) / 100 : 0));
 
   const paidEtb = settledBatchTotal > 0 ? settledBatchTotal : Number(currentAgent.paidCommissions || 0);
 

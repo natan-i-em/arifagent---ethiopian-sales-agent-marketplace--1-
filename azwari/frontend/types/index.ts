@@ -200,6 +200,9 @@ export interface Order {
   publicAccessToken: string; // high-entropy secure token for customer SMS link
   supplierId: string;
   supplierName: string;
+  supplierPhone?: string;
+  supplierSubcity?: string;
+  supplierSpecificLocation?: string;
   salespersonId: string;
   salespersonName: string;
   salespersonPhone: string;
