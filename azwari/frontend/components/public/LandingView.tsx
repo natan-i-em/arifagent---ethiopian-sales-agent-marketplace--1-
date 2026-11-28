@@ -79,11 +79,11 @@ export const LandingView: React.FC = () => {
                 >
                   <UserCheck className="w-4 h-4 text-white" />
                   <span>
-                    {currentUser.role === 'salesperson' 
-                      ? t('hero.openAgent') 
-                      : currentUser.role === 'supplier' 
-                      ? t('hero.openMerchant') 
-                      : t('hero.openPortal')}
+                    {currentUser.role === 'salesperson'
+                      ? t('hero.openAgent')
+                      : currentUser.role === 'supplier'
+                        ? t('hero.openMerchant')
+                        : t('hero.openPortal')}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -808,9 +808,6 @@ export const LandingView: React.FC = () => {
           </details>
         </div>
       </section>
-        </div>
-      </section>
-
       {/* Product Details & Visual Inspection Modal */}
       {selectedProductForModal && (
         <ProductDetailsModal
