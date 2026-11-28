@@ -79,8 +79,8 @@ export const translations = {
       t1Desc: "The commission agreed when an order is made can't be changed later.",
       t2Title: 'Simple for buyers',
       t2Desc: 'Buyers get a text message and pay by Telebirr or CBE. No app, no sign-up.',
-      t3Title: 'Agents always get paid',
-      t3Desc: 'Merchants keep a deposit on Azwari to cover commissions.',
+      t3Title: 'Commissions backed by merchant deposits',
+      t3Desc: 'Merchants maintain reserved balances on Azwari to guarantee sales agent commissions upon delivery.',
     },
     calculator: {
       badge: 'Earnings Calculator',
@@ -561,8 +561,8 @@ export const translations = {
       t1Desc: 'ትዕዛዝ ሲፈጠር የተስማሙበት ኮሚሽን በኋላ ሊቀየር አይችልም።',
       t2Title: 'ለገዢዎች እጅግ ቀላል ነው',
       t2Desc: 'ገዢዎች በኤስኤምኤስ መልዕክት ይደርሳቸዋል፣ በቴሌብር ወይም በንግድ ባንክ ይከፍላሉ። ምንም መተግበሪያ አያስፈልግም።',
-      t3Title: 'ወኪሎች ሁልጊዜ ይከፈላቸዋል',
-      t3Desc: 'ነጋዴዎች ኮሚሽኖችን ለመሸፈን በአዝዋሪ ላይ ተቀማጭ ሂሳብ ይይዛሉ።',
+      t3Title: 'ኮሚሽኖች በነጋዴዎች ተቀማጭ የተረጋገጡ ናቸው',
+      t3Desc: 'ነጋዴዎች የሽያጭ ወኪሎችን ኮሚሽን ለማረጋገጥ በአዝዋሪ ላይ የተጠበቀ ተቀማጭ ሂሳብ ይይዛሉ።',
     },
     calculator: {
       badge: 'የገቢ ማስያ',

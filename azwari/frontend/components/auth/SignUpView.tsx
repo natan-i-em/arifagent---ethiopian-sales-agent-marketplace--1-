@@ -51,9 +51,9 @@ export const SignUpView: React.FC = () => {
   const [agentName, setAgentName] = useState('');
   const [agentPhone, setAgentPhone] = useState('+251 9');
   const [agentEmail, setAgentEmail] = useState('');
-  const [agentSubcity, setAgentSubcity] = useState('Bole');
+  const [agentSubcity, setAgentSubcity] = useState('');
   const [agentTelegram, setAgentTelegram] = useState('');
-  const [agentPayoutProvider, setAgentPayoutProvider] = useState<'Telebirr' | 'CBE'>('Telebirr');
+  const [agentPayoutProvider, setAgentPayoutProvider] = useState<'Telebirr' | 'CBE' | ''>('');
   const [agentPayoutAccount, setAgentPayoutAccount] = useState('');
   const [agentPayoutName, setAgentPayoutName] = useState('');
   const [agentPassword, setAgentPassword] = useState('');
@@ -63,27 +63,25 @@ export const SignUpView: React.FC = () => {
   const [tradeName, setTradeName] = useState('');
   const [tinNumber, setTinNumber] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
-  const [bizSubcity, setBizSubcity] = useState('Kirkos');
+  const [bizSubcity, setBizSubcity] = useState('');
   const [bizLocation, setBizLocation] = useState('');
   const [bizPhone, setBizPhone] = useState('+251 9');
   const [bizEmail, setBizEmail] = useState('');
-  const [bizBankProvider, setBizBankProvider] = useState<PaymentMethodProvider>('Commercial Bank of Ethiopia (CBE)');
+  const [bizBankProvider, setBizBankProvider] = useState<PaymentMethodProvider | ''>('');
   const [bizBankAccount, setBizBankAccount] = useState('');
   const [bizAccountHolder, setBizAccountHolder] = useState('');
   const [bizPassword, setBizPassword] = useState('');
 
-  const [termsAgreed, setTermsAgreed] = useState(true);
+  const [termsAgreed, setTermsAgreed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     if (!termsAgreed) {
-      setErrorMessage('You must accept the Ethiopian commerce compliance and commission terms.');
+      setErrorMessage('Please accept the Terms of Service and Privacy Policy to create your account.');
       return;
     }
 
@@ -93,6 +91,18 @@ export const SignUpView: React.FC = () => {
       if (selectedRole === 'salesperson') {
         if (!agentName.trim() || !agentPhone.trim() || !agentEmail.trim() || !agentPayoutAccount.trim()) {
           setErrorMessage('Please fill in your full name, email address, phone number, and payout account details.');
+          setSubmitting(false);
+          return;
+        }
+
+        if (!agentSubcity) {
+          setErrorMessage('Please select your subcity in Addis Ababa.');
+          setSubmitting(false);
+          return;
+        }
+
+        if (!agentPayoutProvider) {
+          setErrorMessage('Please select your preferred payout method (Telebirr or CBE).');
           setSubmitting(false);
           return;
         }
@@ -129,8 +139,20 @@ export const SignUpView: React.FC = () => {
           setErrorMessage(res.error || 'Failed to complete registration.');
         }
       } else {
-        if (!bizName.trim() || !tinNumber.trim() || !bizBankAccount.trim() || !bizPhone.trim() || !bizEmail.trim()) {
-          setErrorMessage('Please provide your business name, TIN number, email, phone, and settlement bank details.');
+        if (!bizName.trim() || !bizPhone.trim() || !bizEmail.trim()) {
+          setErrorMessage('Please provide your business name, contact email, and mobile phone number.');
+          setSubmitting(false);
+          return;
+        }
+
+        if (!bizSubcity) {
+          setErrorMessage('Please select your shop or warehouse subcity in Addis Ababa.');
+          setSubmitting(false);
+          return;
+        }
+
+        if (!bizLocation.trim()) {
+          setErrorMessage('Please provide your shop or warehouse address (e.g. Merkato, Somale Tera, Shop #12).');
           setSubmitting(false);
           return;
         }
@@ -151,19 +173,12 @@ export const SignUpView: React.FC = () => {
           businessName: bizName.trim(),
           name: bizName.trim(),
           tradeName: tradeName.trim() || bizName.trim(),
-          tinNumber: tinNumber.trim(),
-          licenseNumber: licenseNumber.trim() || `ETH-LIC-${Math.floor(100000 + Math.random() * 900000)}`,
           subcity: bizSubcity,
-          specificLocation: bizLocation.trim() || `${bizSubcity}, Addis Ababa`,
+          specificLocation: bizLocation.trim(),
           phone: bizPhone.trim(),
           email: bizEmail.trim(),
           contactEmail: bizEmail.trim(),
           password: bizPassword,
-          primaryBank: {
-            provider: bizBankProvider,
-            accountNumber: bizBankAccount.trim(),
-            accountHolderName: bizAccountHolder.trim() || bizName.trim(),
-          },
         });
 
         if (res.success) {
@@ -354,10 +369,12 @@ export const SignUpView: React.FC = () => {
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700">{t('auth.subcity')}</label>
                     <select
+                      required
                       value={agentSubcity}
                       onChange={(e) => setAgentSubcity(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900 shadow-2xs"
                     >
+                      <option value="" disabled>Select your subcity...</option>
                       {ADDIS_SUBCITIES.map((sub) => (
                         <option key={sub} value={sub}>{sub}</option>
                       ))}
@@ -387,10 +404,12 @@ export const SignUpView: React.FC = () => {
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-slate-700">{t('auth.payoutProvider')}</label>
                       <select
+                        required
                         value={agentPayoutProvider}
                         onChange={(e) => setAgentPayoutProvider(e.target.value as 'Telebirr' | 'CBE')}
                         className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-semibold shadow-2xs"
                       >
+                        <option value="" disabled>Select payout method...</option>
                         <option value="Telebirr">Telebirr (*127#)</option>
                         <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
                       </select>
@@ -412,19 +431,19 @@ export const SignUpView: React.FC = () => {
               </div>
             )}
 
-            {/* Supplier / Merchant Fields */}
+            {/* Supplier / Merchant Fields (Streamlined & Frictionless) */}
             {selectedRole === 'supplier' && (
               <div className="space-y-4">
                 <div className="border-b border-slate-200/80 pb-3">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     {t('auth.merchantCardTitle')}
                   </h3>
-                  <p className="text-xs text-slate-500">Provide trade and TIN particulars required under Ethiopian commerce laws.</p>
+                  <p className="text-xs text-slate-600">Register your shop to connect with independent sales agents across Addis Ababa.</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.businessName')}</label>
+                    <label className="text-xs font-semibold text-slate-700">{t('auth.businessName')} *</label>
                     <input
                       type="text"
                       required
@@ -436,7 +455,7 @@ export const SignUpView: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.tradeName')}</label>
+                    <label className="text-xs font-semibold text-slate-700">{t('auth.tradeName')} (Optional)</label>
                     <input
                       type="text"
                       value={tradeName}
@@ -447,37 +466,12 @@ export const SignUpView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.tinNumber')}</label>
-                    <input
-                      type="text"
-                      required
-                      value={tinNumber}
-                      onChange={(e) => setTinNumber(e.target.value)}
-                      placeholder="0019283746"
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-hidden focus:ring-2 focus:ring-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.licenseNumber')}</label>
-                    <input
-                      type="text"
-                      value={licenseNumber}
-                      onChange={(e) => setLicenseNumber(e.target.value)}
-                      placeholder="AA/BOL/14/098/3928"
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-hidden focus:ring-2 focus:ring-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
                 {/* Email and Password for Supplier */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{t('auth.contactEmail')}</span>
+                      <span>{t('auth.contactEmail')} *</span>
                     </label>
                     <input
                       type="email"
@@ -492,7 +486,7 @@ export const SignUpView: React.FC = () => {
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Password (min. 8 alphanumeric chars)</span>
+                      <span>Password (min. 8 alphanumeric chars) *</span>
                     </label>
                     <input
                       type="password"
@@ -508,12 +502,14 @@ export const SignUpView: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.subcity')}</label>
+                    <label className="text-xs font-semibold text-slate-700">{t('auth.subcity')} *</label>
                     <select
+                      required
                       value={bizSubcity}
                       onChange={(e) => setBizSubcity(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900 shadow-2xs"
                     >
+                      <option value="" disabled>Select shop / warehouse subcity...</option>
                       {ADDIS_SUBCITIES.map((sub) => (
                         <option key={sub} value={sub}>{sub}</option>
                       ))}
@@ -521,7 +517,7 @@ export const SignUpView: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-xs font-semibold text-slate-700">{t('auth.warehouseAddress')}</label>
+                    <label className="text-xs font-semibold text-slate-700">{t('auth.warehouseAddress')} *</label>
                     <input
                       type="text"
                       required
@@ -534,7 +530,7 @@ export const SignUpView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700">{t('auth.businessPhone')}</label>
+                  <label className="text-xs font-semibold text-slate-700">{t('auth.businessPhone')} *</label>
                   <input
                     type="text"
                     required
@@ -545,46 +541,17 @@ export const SignUpView: React.FC = () => {
                   />
                 </div>
 
-                {/* Primary Bank Settlement Account */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-slate-700" />
-                    <span className="text-xs font-bold text-slate-900">{t('auth.primaryBank')}</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-700">{t('auth.financialInstitution')}</label>
-                      <select
-                        value={bizBankProvider}
-                        onChange={(e) => setBizBankProvider(e.target.value as PaymentMethodProvider)}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-semibold shadow-2xs"
-                      >
-                        <option value="Commercial Bank of Ethiopia (CBE)">Commercial Bank of Ethiopia (CBE)</option>
-                        <option value="Telebirr">Telebirr Merchant (*127#)</option>
-                        <option value="Awash Bank">Awash Bank</option>
-                        <option value="Bank of Abyssinia">Bank of Abyssinia</option>
-                        <option value="Dashen Bank">Dashen Bank</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-700">{t('auth.accountNumber')}</label>
-                      <input
-                        type="text"
-                        required
-                        value={bizBankAccount}
-                        onChange={(e) => setBizBankAccount(e.target.value)}
-                        placeholder="100029384756"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono shadow-2xs"
-                      />
-                    </div>
-                  </div>
+                {/* Verification Deferred Info Banner */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3 text-xs text-slate-600">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    <strong className="text-slate-800">Quick Registration:</strong> Business TIN, trade license document, and settlement bank accounts can be added later in your Merchant Dashboard verification section before settlement withdrawals.
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* Terms and Agreements */}
+            {/* Terms and Agreements (Unchecked by default + Linked) */}
             <div className="pt-2">
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
@@ -593,8 +560,16 @@ export const SignUpView: React.FC = () => {
                   onChange={(e) => setTermsAgreed(e.target.checked)}
                   className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
                 />
-                <span className="text-xs text-slate-600 leading-relaxed">
-                  {t('auth.termsAgreement')}
+                <span className="text-xs text-slate-700 leading-relaxed">
+                  I agree to the{' '}
+                  <Link href="/terms" target="_blank" className="font-semibold text-slate-900 underline hover:text-slate-700">
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/privacy" target="_blank" className="font-semibold text-slate-900 underline hover:text-slate-700">
+                    Privacy Policy
+                  </Link>
+                  , including commission locking and shelf stock verification rules.
                 </span>
               </label>
             </div>

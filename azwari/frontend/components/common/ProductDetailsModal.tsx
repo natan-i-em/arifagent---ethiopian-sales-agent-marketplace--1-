@@ -152,13 +152,13 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     <span className="text-xs font-bold text-slate-900">{t('catalog.yourCommission')}</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-mono-numbers font-bold text-base text-emerald-700">
-                      ETB {unitCommission.toLocaleString()}
+                    <span className="font-mono-numbers font-bold text-base text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/60 inline-block">
+                      ETB {unitCommission.toLocaleString()} / unit
                     </span>
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
                       {product.commissionTerms?.type === 'fixed_per_unit'
                         ? 'Fixed per unit'
-                        : `${product.commissionTerms?.rateOrAmount || 10}% rate`}
+                        : `${product.commissionTerms?.rateOrAmount || 10}% rate calculated on price`}
                     </span>
                   </div>
                 </div>

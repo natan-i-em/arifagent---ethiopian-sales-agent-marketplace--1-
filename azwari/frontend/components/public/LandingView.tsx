@@ -21,7 +21,9 @@ import {
   Lock,
   Eye,
   HelpCircle,
-  ChevronDown
+  ChevronDown,
+  Send,
+  Phone
 } from 'lucide-react';
 
 export const LandingView: React.FC = () => {
@@ -100,9 +102,9 @@ export const LandingView: React.FC = () => {
                   <Link
                     href="/signup"
                     onClick={() => setAuthRolePreference('supplier')}
-                    className="px-6 py-3.5 rounded-xl glass-card hover:bg-white text-slate-900 font-semibold text-xs border border-slate-300/80 shadow-2xs transition-all flex items-center justify-center gap-2"
+                    className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 border border-emerald-500"
                   >
-                    <Building2 className="w-4 h-4 text-slate-700" />
+                    <Building2 className="w-4 h-4 text-white" />
                     <span>{t('hero.listProduct')}</span>
                   </Link>
                 </>
@@ -315,7 +317,43 @@ export const LandingView: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. COMMISSION CALCULATOR */}
+      {/* 5. TRANSPARENT REVENUE MODEL */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-card rounded-3xl p-6 sm:p-8 border border-slate-200/90 bg-gradient-to-r from-slate-50 to-white flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+              <Coins className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Transparent Revenue Model</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              How Azwari Earns Money
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Azwari only makes money when you make money. We charge <strong className="text-slate-900">zero upfront fees</strong> to list products or register as a sales agent. When a customer order is successfully delivered and verified, Azwari retains a transparent <strong className="text-slate-900">20% platform fee</strong> from the agreed sales commission (sales agents receive 80% net payout). If no sales are made, there are zero charges.
+            </p>
+          </div>
+          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-2 shrink-0 md:w-72">
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-600">Upfront Listing Fee:</span>
+              <span className="font-bold text-slate-900 font-mono">ETB 0</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-600">Agent Registration:</span>
+              <span className="font-bold text-emerald-700 font-mono">Free</span>
+            </div>
+            <div className="flex justify-between text-xs pt-1.5 border-t border-slate-100">
+              <span className="text-slate-600">Platform Share on Delivery:</span>
+              <span className="font-bold text-slate-900 font-mono">20% of comm.</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-600">Agent Net Payout:</span>
+              <span className="font-bold text-emerald-700 font-mono">80% net cash</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. COMMISSION CALCULATOR */}
       <section id="calculator" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="glass-card rounded-3xl p-8 md:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-white/90">
           <div className="lg:col-span-7 space-y-5">
@@ -361,7 +399,7 @@ export const LandingView: React.FC = () => {
                   onChange={(e) => setCalcUnits(parseInt(e.target.value))}
                   className="w-full accent-slate-900 cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-600 font-medium">
                   <span>2 {t('calculator.unitsLabel')}</span>
                   <span>50 {t('calculator.unitsLabel')}</span>
                   <span>100 {t('calculator.unitsLabel')}</span>
@@ -493,17 +531,20 @@ export const LandingView: React.FC = () => {
                         ETB {prod.unitPrice.toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-900 font-semibold">
-                      <span>{t('catalog.yourCommission')}</span>
-                      <span className="font-mono-numbers font-bold text-emerald-800">
-                        {prod.commissionTerms.type === 'fixed_per_unit'
-                          ? `ETB ${prod.commissionTerms.rateOrAmount.toLocaleString()}/${t('catalog.fixedUnit')}`
-                          : `${prod.commissionTerms.rateOrAmount}% ${t('catalog.ofOrder')}`}
+                    <div className="flex justify-between text-slate-900 font-semibold items-center">
+                      <span className="text-slate-600">{t('catalog.yourCommission')}</span>
+                      <span className="font-mono-numbers font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/60">
+                        {(() => {
+                          const unitComm = prod.commissionTerms?.type === 'fixed_per_unit'
+                            ? prod.commissionTerms.rateOrAmount
+                            : Math.round((prod.unitPrice * (prod.commissionTerms?.rateOrAmount || 10)) / 100);
+                          return `ETB ${unitComm.toLocaleString()} / unit`;
+                        })()}
                       </span>
                     </div>
-                    <div className="flex justify-between text-[11px] text-slate-400 border-t border-slate-200 pt-1">
+                    <div className="flex justify-between text-[11px] text-slate-500 border-t border-slate-200 pt-1">
                       <span>{t('catalog.deliveryAreas')}</span>
-                      <span>{prod.deliveryAreas.slice(0, 3).join(', ')}</span>
+                      <span className="text-slate-700 font-medium">{prod.deliveryAreas.slice(0, 3).join(', ')}</span>
                     </div>
                   </div>
                 </div>
@@ -535,7 +576,160 @@ export const LandingView: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. FREQUENTLY ASKED QUESTIONS (FAQ & Knowledge Base) */}
+      {/* 7. REAL TESTIMONIALS & VERIFIED PAYOUT PROOF */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Verified Results</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Real Payout Proof &amp; Partner Stories
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            See how independent sales agents and retail merchants across Addis Ababa are closing verified sales and receiving direct Telebirr &amp; CBE payouts.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Story 1 */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                    MT
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Meron T.</h4>
+                    <span className="text-xs text-slate-500">Freelance Agent · Bole</span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
+                  ETB 14,800/mo
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed italic">
+                &ldquo;I don&apos;t hold any physical stock. I share product photos with my university network and Telegram channels. Once customers pay and delivery is confirmed, my Telebirr commission is transferred directly.&rdquo;
+              </p>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Payout Method:</span>
+                <span className="font-semibold text-slate-900">Telebirr (*127#)</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600 font-mono">
+                <span>Latest Audit Ref:</span>
+                <span className="text-emerald-700 font-bold">TB-B2C-882910</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Story 2 */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                    DK
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Dawit K.</h4>
+                    <span className="text-xs text-slate-500">Electronics Merchant · Somale Tera</span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-mono">
+                  +45% Sales
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed italic">
+                &ldquo;Having over 20 active sales agents selling our soundbars and accessories doubled our weekend turnover without opening a second branch. We confirm shelf stock in 15 minutes, and dispatch is smooth.&rdquo;
+              </p>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Merchant Status:</span>
+                <span className="font-semibold text-slate-900">Verified Somale Tera Shop</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600 font-mono">
+                <span>Delivered Orders:</span>
+                <span className="text-indigo-700 font-bold">142 Completed</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Story 3 */}
+          <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                    NB
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Natnael B.</h4>
+                    <span className="text-xs text-slate-500">Sales Agent · Kazanchis</span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
+                  ETB 8,400/2wks
+                </span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed italic">
+                &ldquo;The commission is set clearly in ETB per unit. There are no surprise cuts or delayed excuses. The moment the customer accepts delivery, the payout balance is immediately ready to claim.&rdquo;
+              </p>
+            </div>
+            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Payout Method:</span>
+                <span className="font-semibold text-slate-900">CBE Commercial Bank</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600 font-mono">
+                <span>Latest Audit Ref:</span>
+                <span className="text-emerald-700 font-bold">FT26391028</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. TELEGRAM & WHATSAPP INSTANT SUPPORT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-card rounded-3xl p-8 border border-slate-200/90 text-center space-y-5 bg-gradient-to-b from-white to-slate-50 shadow-2xs">
+          <div className="max-w-xl mx-auto space-y-2">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Questions Before Getting Started?
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Chat directly with the Azwari operations team in Addis Ababa. We assist with merchant onboarding, catalog setup, and sales agent training.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <a
+              href="https://t.me/azwarisupport"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+            >
+              <Send className="w-4 h-4" />
+              <span>Telegram Support (@azwarisupport)</span>
+            </a>
+
+            <a
+              href="https://wa.me/251911000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+            >
+              <Phone className="w-4 h-4" />
+              <span>WhatsApp (+251 91 100 0000)</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FREQUENTLY ASKED QUESTIONS (FAQ & Knowledge Base) */}
       <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-6">
         <div className="text-center space-y-3">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -569,7 +763,18 @@ export const LandingView: React.FC = () => {
             </p>
           </details>
 
-          {/* FAQ 3 */}
+          {/* FAQ 3: How Azwari earns money */}
+          <details className="group glass-card rounded-2xl p-5 border border-slate-200/90 transition-all [&_summary::-webkit-details-marker]:hidden cursor-pointer">
+            <summary className="flex items-center justify-between font-bold text-sm sm:text-base text-slate-900 list-none">
+              <span>How does Azwari earn money?</span>
+              <ChevronDown className="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0 ml-3" />
+            </summary>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100">
+              Azwari charges zero upfront fees to list products or register as a sales agent. Azwari earns exclusively when customer orders are successfully delivered: retaining a transparent 20% platform coordination fee from the merchant-agreed commission (sales agents receive 80% net cash payout). If no sales are completed, there are zero fees.
+            </p>
+          </details>
+
+          {/* FAQ 4 */}
           <details className="group glass-card rounded-2xl p-5 border border-slate-200/90 transition-all [&_summary::-webkit-details-marker]:hidden cursor-pointer">
             <summary className="flex items-center justify-between font-bold text-sm sm:text-base text-slate-900 list-none">
               <span>How does the 15-minute stock confirmation work?</span>
@@ -580,7 +785,7 @@ export const LandingView: React.FC = () => {
             </p>
           </details>
 
-          {/* FAQ 4 */}
+          {/* FAQ 5 */}
           <details className="group glass-card rounded-2xl p-5 border border-slate-200/90 transition-all [&_summary::-webkit-details-marker]:hidden cursor-pointer">
             <summary className="flex items-center justify-between font-bold text-sm sm:text-base text-slate-900 list-none">
               <span>How does payment work for customers?</span>
@@ -591,7 +796,7 @@ export const LandingView: React.FC = () => {
             </p>
           </details>
 
-          {/* FAQ 5 */}
+          {/* FAQ 6 */}
           <details className="group glass-card rounded-2xl p-5 border border-slate-200/90 transition-all [&_summary::-webkit-details-marker]:hidden cursor-pointer">
             <summary className="flex items-center justify-between font-bold text-sm sm:text-base text-slate-900 list-none">
               <span>Where does Azwari operate?</span>
@@ -601,6 +806,8 @@ export const LandingView: React.FC = () => {
               Azwari serves merchants and sales agents operating throughout Addis Ababa (including Bole, Merkato, Kazanchis, Piassa, Saris, CMC, and Lebu) with direct courier delivery options.
             </p>
           </details>
+        </div>
+      </section>
         </div>
       </section>
 

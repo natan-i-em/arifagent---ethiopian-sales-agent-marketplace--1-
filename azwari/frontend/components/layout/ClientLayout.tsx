@@ -225,9 +225,9 @@ const LayoutContent: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               © 2026 Azwari (አዝዋሪ) · azwari.com.et. All rights reserved.
             </div>
             <div className="flex items-center gap-4 text-slate-500">
-              <span className="hover:text-slate-900 cursor-pointer">{t('footer.terms')}</span>
+              <Link href="/terms" className="hover:text-slate-900 transition-colors">{t('footer.terms')}</Link>
               <span>·</span>
-              <span className="hover:text-slate-900 cursor-pointer">{t('footer.privacy')}</span>
+              <Link href="/privacy" className="hover:text-slate-900 transition-colors">{t('footer.privacy')}</Link>
             </div>
           </div>
         </div>

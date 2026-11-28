@@ -85,13 +85,43 @@ export const Navbar: React.FC<NavbarProps> = () => {
             <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/60">
               <Link
                 href="/"
-                className={`px-3.5 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
                   pathname === '/' 
                     ? 'bg-white text-slate-900 shadow-2xs font-bold border border-white/80' 
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
                 }`}
               >
                 {t('nav.products')}
+              </Link>
+              <Link
+                href="/how-it-works"
+                className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  pathname.startsWith('/how-it-works') 
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold border border-white/80' 
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+                }`}
+              >
+                {language === 'en' ? 'How It Works' : 'እንዴት ይሰራል'}
+              </Link>
+              <Link
+                href="/for-agents"
+                className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  pathname.startsWith('/for-agents') 
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold border border-white/80' 
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+                }`}
+              >
+                {language === 'en' ? 'For Agents' : 'ለሽያጭ ወኪሎች'}
+              </Link>
+              <Link
+                href="/for-merchants"
+                className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  pathname.startsWith('/for-merchants') 
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold border border-white/80' 
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+                }`}
+              >
+                {language === 'en' ? 'For Merchants' : 'ለነጋዴዎች'}
               </Link>
             </div>
           )}
@@ -159,6 +189,15 @@ export const Navbar: React.FC<NavbarProps> = () => {
           </button>
           {!currentUser ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <Link
+                href="/signup"
+                onClick={() => setAuthRolePreference('supplier')}
+                className="hidden sm:inline-flex px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-all items-center gap-1.5 shadow-2xs"
+              >
+                <Building2 className="w-3.5 h-3.5 text-emerald-700" />
+                <span>{language === 'en' ? 'List your product' : 'ምርትዎን ይዘርዝሩ'}</span>
+              </Link>
+
               <Link
                 href="/signin"
                 onClick={() => setAuthRolePreference('salesperson')}
