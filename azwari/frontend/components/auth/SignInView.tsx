@@ -451,7 +451,7 @@ export const SignInView: React.FC = () => {
                     <button
                       type="submit"
                       disabled={forgotLoading}
-                      className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
+                      className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
                     >
                       {forgotLoading ? (
                         <>

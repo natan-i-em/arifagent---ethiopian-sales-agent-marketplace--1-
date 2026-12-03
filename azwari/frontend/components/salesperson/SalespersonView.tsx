@@ -343,17 +343,12 @@ export const SalespersonView: React.FC = () => {
                   onClick={() => setActiveTab('payouts')}
                   className="glass-card-hover p-6 rounded-3xl border border-amber-500/30 cursor-pointer bg-gradient-to-br from-white via-white to-amber-50/40 shadow-2xs"
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-slate-700 block font-semibold">{t('agent.pendingCommission')}</span>
-                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
-                      {inFulfillmentOrders.length} Active {inFulfillmentOrders.length === 1 ? 'Order' : 'Orders'}
-                    </span>
-                  </div>
+                  <span className="text-xs text-slate-700 block font-semibold mb-1">{t('agent.pendingCommission')}</span>
                   <div className="font-mono-numbers font-bold text-2xl text-amber-800">
                     ETB {livePendingCommissions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   <span className="text-[11px] text-amber-700 font-semibold mt-1 flex items-center gap-1">
-                    Commission Settlement Details →
+                    {inFulfillmentOrders.length} active order{inFulfillmentOrders.length !== 1 ? 's' : ''} · Commission Settlement Details →
                   </span>
                 </div>
               </div>
@@ -363,9 +358,6 @@ export const SalespersonView: React.FC = () => {
                 <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-bold text-slate-900">{t('agent.myOrders')}</h2>
-                    <span className="text-[11px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <Lock className="w-3 h-3 text-slate-400" /> Read-Only Attributed
-                    </span>
                   </div>
                   <button
                     onClick={() => setActiveTab('orders')}
@@ -472,7 +464,7 @@ export const SalespersonView: React.FC = () => {
                           category={prod.category}
                           aspectRatio="wide"
                           className="w-full h-36 cursor-pointer"
-                          showCategoryBadge={true}
+                          showCategoryBadge={false}
                           zoomOnHover={true}
                         />
                         <button
@@ -487,8 +479,7 @@ export const SalespersonView: React.FC = () => {
                       <div className="p-4 space-y-2.5">
                         <div>
                           <div className="flex items-center justify-between text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">
-                            <span className="truncate max-w-[120px]">{prod.supplierName}</span>
-                            <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">Active</span>
+                            <span className="truncate max-w-[160px]">{prod.supplierName}</span>
                           </div>
                           <h3 
                             onClick={() => setInspectedProduct(prod)}
@@ -706,7 +697,7 @@ export const SalespersonView: React.FC = () => {
                             category={prod.category}
                             aspectRatio="wide"
                             className="w-full h-44 cursor-pointer"
-                            showCategoryBadge={true}
+                            showCategoryBadge={false}
                             zoomOnHover={true}
                           />
                           <button
@@ -722,9 +713,6 @@ export const SalespersonView: React.FC = () => {
                           <div className="flex items-start justify-between gap-2">
                             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                               {prod.category}
-                            </span>
-                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                              Active Offer
                             </span>
                           </div>
 

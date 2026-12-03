@@ -211,15 +211,11 @@ export const SupplierWalletManager: React.FC<SupplierWalletManagerProps> = ({
       {/* Main Collateral Summary Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Available Collateral */}
-        <div className="relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white shadow-xl border border-emerald-500/20">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="relative overflow-hidden p-6 rounded-3xl bg-slate-900 text-white shadow-xl border border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-semibold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-slate-300" />
               Available Collateral
-            </span>
-            <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">
-              ETB Currency
             </span>
           </div>
           <div className="text-3xl font-bold font-mono tracking-tight text-white mb-2">
@@ -230,7 +226,7 @@ export const SupplierWalletManager: React.FC<SupplierWalletManagerProps> = ({
           </p>
           <button
             onClick={() => setIsDepositModalOpen(true)}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-emerald-500/25"
+            className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg"
           >
             <Wallet className="w-4 h-4" />
             <span>Top-Up via Chapa</span>
@@ -245,9 +241,6 @@ export const SupplierWalletManager: React.FC<SupplierWalletManagerProps> = ({
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                 <Lock className="w-4 h-4 text-amber-500" />
                 Locked in Escrow
-              </span>
-              <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">
-                Protected
               </span>
             </div>
             <div className="text-2xl font-bold font-mono text-slate-900 mb-1">
@@ -543,7 +536,7 @@ export const SupplierWalletManager: React.FC<SupplierWalletManagerProps> = ({
                 <button
                   type="submit"
                   disabled={isRedirecting || depositMutation.isPending}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-98 transition-all disabled:opacity-60"
+                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all disabled:opacity-60"
                 >
                   {isRedirecting || depositMutation.isPending ? (
                     <>

@@ -950,7 +950,7 @@ export const CustomerOrderView: React.FC = () => {
                 type="button"
                 onClick={handleConfirmReceived}
                 disabled={isConfirmingDelivery}
-                className="w-full py-3.5 px-4 text-xs font-bold rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition-all shadow-lg shadow-emerald-600/25 active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 px-4 text-xs font-bold rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition-all shadow-md active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isConfirmingDelivery ? (
                   <>

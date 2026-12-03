@@ -111,7 +111,7 @@ function VerifyStockContent() {
           <p className="text-slate-400 text-xs leading-relaxed">{error || 'Order record not found.'}</p>
           <Link
             href="/"
-            className="inline-block px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl transition-colors"
+            className="inline-block px-4 py-2 bg-white hover:bg-slate-200 text-slate-950 font-bold text-xs rounded-xl transition-colors"
           >
             Go to Azwari Home
           </Link>
@@ -126,12 +126,12 @@ function VerifyStockContent() {
         {/* Brand Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-emerald-500 flex items-center justify-center font-black text-slate-950 text-xs">
+            <div className="w-7 h-7 rounded-xl bg-white flex items-center justify-center font-black text-slate-950 text-xs">
               A
             </div>
             <span className="font-bold tracking-tight text-white text-sm">Azwari Merchant</span>
           </div>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+          <span className="text-[11px] text-slate-400 font-medium">
             Physical Stock Check
           </span>
         </div>
@@ -161,7 +161,7 @@ function VerifyStockContent() {
                 href={`https://t.me/${botUsername}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <Send className="w-4 h-4" />
                 <span>Open @{botUsername}</span>
@@ -237,7 +237,7 @@ function VerifyStockContent() {
                 type="button"
                 disabled={processing}
                 onClick={() => handleDecision('confirm')}
-                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+                className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-all shadow-lg disabled:opacity-50"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 <span>YES, IN STOCK (Hold 15m)</span>

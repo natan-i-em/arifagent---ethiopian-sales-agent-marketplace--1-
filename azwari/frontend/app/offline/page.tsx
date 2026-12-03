@@ -17,7 +17,7 @@ export default function OfflinePage() {
       <div className="flex items-center justify-between max-w-md mx-auto w-full pt-4">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white font-bold text-sm border border-slate-800 shadow-sm">
-            <Layers className="w-4 h-4 text-emerald-400" />
+            <Layers className="w-4 h-4 text-white" />
           </div>
           <div>
             <span className="text-lg font-extrabold tracking-tight text-white block leading-none">
@@ -25,11 +25,6 @@ export default function OfflinePage() {
             </span>
             <span className="text-[10px] text-slate-400 font-medium">Offline Mode</span>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-          <WifiOff className="w-3.5 h-3.5" />
-          <span>Offline</span>
         </div>
       </div>
 
@@ -52,7 +47,7 @@ export default function OfflinePage() {
         <div className="w-full space-y-3">
           <button
             onClick={handleReload}
-            className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-[0.98]"
+            className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg active:scale-[0.98]"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try Reconnecting</span>

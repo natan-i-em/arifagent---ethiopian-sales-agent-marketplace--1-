@@ -1459,9 +1459,9 @@ export const AdminView: React.FC = () => {
                                     }
                                   }}
                                   disabled={nudgeLoadingId === `agt_${a.id}`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white transition-colors shadow-2xs"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors shadow-2xs"
                                 >
-                                  <Send className="w-3 h-3 text-indigo-200" />
+                                  <Send className="w-3 h-3 text-slate-300" />
                                   <span>{nudgeLoadingId === `agt_${a.id}` ? 'Sending...' : 'Motivate SMS'}</span>
                                 </button>
                               ) : (
@@ -1523,7 +1523,7 @@ export const AdminView: React.FC = () => {
                     onClick={() => setDeliveryFilter('ready')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                       deliveryFilter === 'ready'
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -1534,7 +1534,7 @@ export const AdminView: React.FC = () => {
                     onClick={() => setDeliveryFilter('out_for_delivery')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                       deliveryFilter === 'out_for_delivery'
-                        ? 'bg-amber-600 text-white shadow-sm'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -1545,7 +1545,7 @@ export const AdminView: React.FC = () => {
                     onClick={() => setDeliveryFilter('delivered')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                       deliveryFilter === 'delivered'
-                        ? 'bg-blue-600 text-white shadow-sm'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -1755,7 +1755,7 @@ export const AdminView: React.FC = () => {
                                   setDriverPhoneInput(ord.delivery?.assignedDriverPhone || '+251 9');
                                   setDispatchNotesInput('');
                                 }}
-                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm transition-colors"
+                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 shadow-sm transition-colors"
                               >
                                 <Truck className="w-3.5 h-3.5" /> Dispatch Courier
                               </button>
@@ -1765,7 +1765,7 @@ export const AdminView: React.FC = () => {
                               <button
                                 onClick={() => handleMarkDelivered(ord.id, ord.orderNumber)}
                                 disabled={isDeliveringId === ord.id}
-                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50"
+                                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 {isDeliveringId === ord.id ? 'Confirming...' : 'Mark Delivered'}
@@ -2585,8 +2585,8 @@ export const AdminView: React.FC = () => {
                           onClick={() => setSupplierFeeFilter('paid')}
                           className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
                             supplierFeeFilter === 'paid'
-                              ? 'bg-emerald-900 text-white'
-                              : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                              ? 'bg-slate-900 text-white'
+                              : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
                           }`}
                         >
                           ✓ Paid in Full ({platformFeesData?.suppliers?.filter((s) => s.status === 'PAID_IN_FULL').length || 0})
@@ -2712,7 +2712,7 @@ export const AdminView: React.FC = () => {
                                           }
                                         }}
                                         disabled={markingPaidBizId === s.businessId}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white shadow-2xs transition-colors"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-2xs transition-colors"
                                       >
                                         <Check className="w-3 h-3" />
                                         <span>{markingPaidBizId === s.businessId ? 'Saving...' : 'Mark Paid'}</span>
@@ -3022,7 +3022,7 @@ export const AdminView: React.FC = () => {
                 type="button"
                 disabled={isDispatching}
                 onClick={handleDispatchOrder}
-                className="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                className="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 shadow-sm disabled:opacity-50"
               >
                 <Truck className="w-3.5 h-3.5" />
                 {isDispatching ? 'Dispatching...' : 'Confirm Dispatch'}

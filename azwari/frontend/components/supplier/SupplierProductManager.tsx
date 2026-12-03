@@ -740,7 +740,7 @@ export const SupplierProductManager: React.FC<SupplierProductManagerProps> = ({
                 key={prod.id}
                 className="glass-card-hover rounded-3xl border border-white/90 p-5 flex flex-col justify-between space-y-4 relative group overflow-hidden"
               >
-                {/* Visual Image Header with Overlays */}
+                {/* Visual Image Header */}
                 <div className="relative -mx-5 -mt-5 h-44 bg-slate-100 overflow-hidden border-b border-slate-100/80">
                   <ProductImage
                     src={prod.imageUrl}
@@ -748,53 +748,18 @@ export const SupplierProductManager: React.FC<SupplierProductManagerProps> = ({
                     alt={prod.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  {/* Status Overlay Badge */}
-                  <div className="absolute top-3 right-3">
-                    <span
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm backdrop-blur-md ${
-                        isOutOfStock
-                          ? 'bg-rose-950/85 text-rose-100 border border-rose-500/30'
-                          : isLowStock
-                          ? 'bg-amber-950/85 text-amber-100 border border-amber-500/30'
-                          : prod.status === 'draft'
-                          ? 'bg-slate-900/85 text-slate-200 border border-slate-600/30'
-                          : 'bg-emerald-950/85 text-emerald-100 border border-emerald-500/30'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isOutOfStock
-                            ? 'bg-rose-400'
-                            : isLowStock
-                            ? 'bg-amber-400 animate-pulse'
-                            : prod.status === 'draft'
-                            ? 'bg-slate-400'
-                            : 'bg-emerald-400'
-                        }`}
-                      />
-                      {isOutOfStock
-                        ? 'Out of Stock'
-                        : isLowStock
-                        ? `Low (${prod.stock})`
-                        : prod.status === 'draft'
-                        ? 'Paused'
-                        : 'Active'}
-                    </span>
-                  </div>
-
-                  {/* Category Pill Overlay */}
-                  <div className="absolute bottom-3 left-3">
-                    <span className="text-[10px] font-semibold bg-white/95 backdrop-blur-md text-slate-800 px-2.5 py-0.5 rounded-lg border border-white/70 shadow-xs">
-                      {prod.category}
-                    </span>
-                  </div>
                 </div>
 
                 {/* SKU & Title */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {prod.sku}
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="font-mono text-slate-500">
+                      {prod.sku} · {prod.category}
+                    </span>
+                    <span className={`font-semibold ${
+                      isOutOfStock ? 'text-rose-700' : isLowStock ? 'text-amber-700' : prod.status === 'draft' ? 'text-slate-500' : 'text-slate-800'
+                    }`}>
+                      {isOutOfStock ? 'Out of Stock' : isLowStock ? `Low (${prod.stock})` : prod.status === 'draft' ? 'Paused' : 'Active'}
                     </span>
                   </div>
 
@@ -858,16 +823,10 @@ export const SupplierProductManager: React.FC<SupplierProductManagerProps> = ({
                   </div>
 
                   {/* Delivery Areas preview */}
-                  <div className="flex items-center gap-1 flex-wrap text-[10px] text-slate-500">
-                    <span className="text-slate-400">Areas:</span>
-                    {(prod.deliveryAreas || ['Bole', 'Kirkos']).slice(0, 3).map((area) => (
-                      <span key={area} className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
-                        {area}
-                      </span>
-                    ))}
-                    {(prod.deliveryAreas?.length || 0) > 3 && (
-                      <span className="text-slate-400 font-mono">+{prod.deliveryAreas.length - 3}</span>
-                    )}
+                  <div className="text-[11px] text-slate-600">
+                    <span className="text-slate-500">Areas: </span>
+                    {(prod.deliveryAreas || ['Bole', 'Kirkos']).slice(0, 3).join(', ')}
+                    {(prod.deliveryAreas?.length || 0) > 3 && ` (+${prod.deliveryAreas.length - 3} more)`}
                   </div>
                 </div>
 
@@ -878,7 +837,7 @@ export const SupplierProductManager: React.FC<SupplierProductManagerProps> = ({
                     className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${
                       prod.status === 'active'
                         ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800'
+                        : 'bg-slate-900 hover:bg-slate-800 text-white'
                     }`}
                     title={prod.status === 'active' ? 'Pause product' : 'Activate product'}
                   >

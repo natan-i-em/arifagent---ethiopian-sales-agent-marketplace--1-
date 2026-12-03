@@ -65,11 +65,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
                 <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-slate-700 transition-colors whitespace-nowrap leading-tight">
                   Azwari
                 </span>
-                {currentUser && (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 truncate max-w-[110px] sm:max-w-none">
-                    {currentUser.role === 'salesperson' ? t('nav.agent') : currentUser.role === 'supplier' ? t('nav.merchant') : t('nav.admin')}
-                  </span>
-                )}
               </div>
               <span className="text-[9px] sm:text-[10px] text-slate-500 font-medium tracking-wide hidden xs:inline truncate">
                 {t('nav.brandTagline')}
@@ -192,9 +187,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
               <Link
                 href="/signup"
                 onClick={() => setAuthRolePreference('supplier')}
-                className="hidden sm:inline-flex px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-all items-center gap-1.5 shadow-2xs"
+                className="hidden sm:inline-flex px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 border border-slate-900 transition-all items-center gap-1.5 shadow-2xs"
               >
-                <Building2 className="w-3.5 h-3.5 text-emerald-700" />
+                <Building2 className="w-3.5 h-3.5 text-slate-900" />
                 <span>{language === 'en' ? 'List your product' : 'ምርትዎን ይዘርዝሩ'}</span>
               </Link>
 

@@ -102,9 +102,9 @@ export const LandingView: React.FC = () => {
                   <Link
                     href="/signup"
                     onClick={() => setAuthRolePreference('supplier')}
-                    className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 border border-emerald-500"
+                    className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 border-2 border-slate-900"
                   >
-                    <Building2 className="w-4 h-4 text-white" />
+                    <Building2 className="w-4 h-4 text-slate-900" />
                     <span>{t('hero.listProduct')}</span>
                   </Link>
                 </>
@@ -321,10 +321,6 @@ export const LandingView: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="glass-card rounded-3xl p-6 sm:p-8 border border-slate-200/90 bg-gradient-to-r from-slate-50 to-white flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-              <Coins className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Transparent Revenue Model</span>
-            </div>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               How Azwari Earns Money
             </h3>
@@ -495,7 +491,7 @@ export const LandingView: React.FC = () => {
                     category={prod.category}
                     aspectRatio="wide"
                     className="w-full h-48 cursor-pointer"
-                    showCategoryBadge={true}
+                    showCategoryBadge={false}
                     zoomOnHover={true}
                   />
                   <button
@@ -533,7 +529,7 @@ export const LandingView: React.FC = () => {
                     </div>
                     <div className="flex justify-between text-slate-900 font-semibold items-center">
                       <span className="text-slate-600">{t('catalog.yourCommission')}</span>
-                      <span className="font-mono-numbers font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/60">
+                      <span className="font-mono-numbers font-bold text-slate-900">
                         {(() => {
                           const unitComm = prod.commissionTerms?.type === 'fixed_per_unit'
                             ? prod.commissionTerms.rateOrAmount
@@ -579,10 +575,6 @@ export const LandingView: React.FC = () => {
       {/* 7. REAL TESTIMONIALS & VERIFIED PAYOUT PROOF */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Verified Results</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Real Payout Proof &amp; Partner Stories
           </h2>
@@ -595,19 +587,14 @@ export const LandingView: React.FC = () => {
           {/* Story 1 */}
           <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
-                    MT
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Meron T.</h4>
-                    <span className="text-xs text-slate-500">Freelance Agent · Bole</span>
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                  MT
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
-                  ETB 14,800/mo
-                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Meron T.</h4>
+                  <span className="text-xs text-slate-500">Freelance Agent · Bole</span>
+                </div>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed italic">
                 &ldquo;I don&apos;t hold any physical stock. I share product photos with my university network and Telegram channels. Once customers pay and delivery is confirmed, my Telebirr commission is transferred directly.&rdquo;
@@ -615,12 +602,16 @@ export const LandingView: React.FC = () => {
             </div>
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
               <div className="flex items-center justify-between text-slate-600">
+                <span>Monthly Payout:</span>
+                <span className="font-semibold text-slate-900 font-mono">ETB 14,800</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Payout Method:</span>
                 <span className="font-semibold text-slate-900">Telebirr (*127#)</span>
               </div>
               <div className="flex items-center justify-between text-slate-600 font-mono">
                 <span>Latest Audit Ref:</span>
-                <span className="text-emerald-700 font-bold">TB-B2C-882910</span>
+                <span className="text-slate-900 font-bold">TB-B2C-882910</span>
               </div>
             </div>
           </div>
@@ -628,19 +619,14 @@ export const LandingView: React.FC = () => {
           {/* Story 2 */}
           <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
-                    DK
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Dawit K.</h4>
-                    <span className="text-xs text-slate-500">Electronics Merchant · Somale Tera</span>
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                  DK
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-mono">
-                  +45% Sales
-                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Dawit K.</h4>
+                  <span className="text-xs text-slate-500">Electronics Merchant · Somale Tera</span>
+                </div>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed italic">
                 &ldquo;Having over 20 active sales agents selling our soundbars and accessories doubled our weekend turnover without opening a second branch. We confirm shelf stock in 15 minutes, and dispatch is smooth.&rdquo;
@@ -648,12 +634,16 @@ export const LandingView: React.FC = () => {
             </div>
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
               <div className="flex items-center justify-between text-slate-600">
+                <span>Sales Growth:</span>
+                <span className="font-semibold text-slate-900 font-mono">+45% Turnover</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Merchant Status:</span>
                 <span className="font-semibold text-slate-900">Verified Somale Tera Shop</span>
               </div>
               <div className="flex items-center justify-between text-slate-600 font-mono">
                 <span>Delivered Orders:</span>
-                <span className="text-indigo-700 font-bold">142 Completed</span>
+                <span className="text-slate-900 font-bold">142 Completed</span>
               </div>
             </div>
           </div>
@@ -661,19 +651,14 @@ export const LandingView: React.FC = () => {
           {/* Story 3 */}
           <div className="glass-card rounded-3xl p-6 border border-slate-200/90 space-y-4 flex flex-col justify-between shadow-2xs">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
-                    NB
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Natnael B.</h4>
-                    <span className="text-xs text-slate-500">Sales Agent · Kazanchis</span>
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                  NB
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
-                  ETB 8,400/2wks
-                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Natnael B.</h4>
+                  <span className="text-xs text-slate-500">Sales Agent · Kazanchis</span>
+                </div>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed italic">
                 &ldquo;The commission is set clearly in ETB per unit. There are no surprise cuts or delayed excuses. The moment the customer accepts delivery, the payout balance is immediately ready to claim.&rdquo;
@@ -681,12 +666,16 @@ export const LandingView: React.FC = () => {
             </div>
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-[11px] space-y-1">
               <div className="flex items-center justify-between text-slate-600">
+                <span>Biweekly Payout:</span>
+                <span className="font-semibold text-slate-900 font-mono">ETB 8,400</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Payout Method:</span>
                 <span className="font-semibold text-slate-900">CBE Commercial Bank</span>
               </div>
               <div className="flex items-center justify-between text-slate-600 font-mono">
                 <span>Latest Audit Ref:</span>
-                <span className="text-emerald-700 font-bold">FT26391028</span>
+                <span className="text-slate-900 font-bold">FT26391028</span>
               </div>
             </div>
           </div>
@@ -710,7 +699,7 @@ export const LandingView: React.FC = () => {
               href="https://t.me/azwarisupport"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
             >
               <Send className="w-4 h-4" />
               <span>Telegram Support (@azwarisupport)</span>
@@ -720,7 +709,7 @@ export const LandingView: React.FC = () => {
               href="https://wa.me/251911000000"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
             >
               <Phone className="w-4 h-4" />
               <span>WhatsApp (+251 91 100 0000)</span>

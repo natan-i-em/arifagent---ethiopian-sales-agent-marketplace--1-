@@ -99,7 +99,7 @@ export const SalespersonSidebar: React.FC<SalespersonSidebarProps> = ({
       label: t('agentSidebar.payouts'),
       icon: CreditCard,
       badge: eligibleCommissions > 0 ? `ETB ${eligibleCommissions.toLocaleString()}` : undefined,
-      badgeColor: 'bg-emerald-600 text-white font-bold',
+      badgeColor: 'bg-slate-800 text-white font-bold',
     },
     {
       id: 'disputes',
@@ -133,11 +133,6 @@ export const SalespersonSidebar: React.FC<SalespersonSidebarProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0" />
                 {currentAgent.subcity || 'Bole'}, Addis Ababa
               </p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-slate-700" /> {t('agentSidebar.verifiedAgent')}
-                </span>
-              </div>
             </div>
           </div>
 

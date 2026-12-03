@@ -92,9 +92,6 @@ export function InstallPrompt() {
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 Install Azwari App
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Fast & Offline
-                </span>
               </h4>
               <p className="text-xs text-slate-300 mt-0.5">
                 Install for quick access, offline order browsing, and instant updates.
@@ -129,7 +126,7 @@ export function InstallPrompt() {
             </button>
             <button
               onClick={handleInstallClick}
-              className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95"
+              className="px-4 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 shadow-md active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Install</span>

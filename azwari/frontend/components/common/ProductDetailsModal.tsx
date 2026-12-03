@@ -58,7 +58,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/80 bg-white/80">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {product.category}
             </span>
             <span className="text-slate-300">·</span>
@@ -152,7 +152,7 @@ export const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     <span className="text-xs font-bold text-slate-900">{t('catalog.yourCommission')}</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-mono-numbers font-bold text-base text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/60 inline-block">
+                    <span className="font-mono-numbers font-bold text-base text-slate-900 inline-block">
                       ETB {unitCommission.toLocaleString()} / unit
                     </span>
                     <span className="text-[10px] text-slate-500 block mt-0.5">

@@ -228,17 +228,15 @@ export const SignUpView: React.FC = () => {
                 <UserCheck className="w-5 h-5" />
               </div>
               {selectedRole === 'salesperson' && (
-                <span className="text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-full">
-                  ✓
-                </span>
+                <CheckCircle2 className="w-5 h-5 text-slate-900 shrink-0" />
               )}
             </div>
             <h2 className="text-sm font-bold text-slate-900">{t('auth.agentCardTitle')}</h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               {t('auth.agentCardDesc')}
             </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+              <CheckCircle2 className="w-3.5 h-3.5 text-slate-700" />
               <span>{t('auth.agentCardBadge')}</span>
             </div>
           </button>
@@ -257,17 +255,15 @@ export const SignUpView: React.FC = () => {
                 <Building2 className="w-5 h-5" />
               </div>
               {selectedRole === 'supplier' && (
-                <span className="text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-full">
-                  ✓
-                </span>
+                <CheckCircle2 className="w-5 h-5 text-slate-900 shrink-0" />
               )}
             </div>
             <h2 className="text-sm font-bold text-slate-900">{t('auth.merchantCardTitle')}</h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
               {t('auth.merchantCardDesc')}
             </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-blue-700">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+              <ShieldCheck className="w-3.5 h-3.5 text-slate-700" />
               <span>{t('auth.merchantCardBadge')}</span>
             </div>
           </button>

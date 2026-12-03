@@ -173,10 +173,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/salesperson', 'overview')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('overview') ? 'text-emerald-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('overview') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('overview') ? 'bg-emerald-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('overview') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <LayoutDashboard className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.overview')}</span>
@@ -186,10 +186,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/salesperson', 'offers')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('offers') ? 'text-emerald-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('offers') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('offers') ? 'bg-emerald-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('offers') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <Package className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.offers')}</span>
@@ -199,10 +199,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/salesperson', 'orders')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('orders') ? 'text-emerald-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('orders') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('orders') ? 'bg-emerald-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('orders') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <ShoppingCart className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.orders')}</span>
@@ -212,10 +212,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/salesperson', 'ledger')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('ledger') ? 'text-emerald-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('ledger') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('ledger') ? 'bg-emerald-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('ledger') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <Coins className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.ledger')}</span>
@@ -225,10 +225,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/salesperson', 'payouts')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('payouts') ? 'text-emerald-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('payouts') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('payouts') ? 'bg-emerald-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('payouts') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <Coins className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.settlement')}</span>
@@ -252,10 +252,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/supplier', 'overview')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('overview') ? 'text-blue-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('overview') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('overview') ? 'bg-blue-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('overview') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <LayoutDashboard className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.hub')}</span>
@@ -265,10 +265,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/supplier', 'products')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('products') ? 'text-blue-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('products') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('products') ? 'bg-blue-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('products') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <Package className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.products')}</span>
@@ -278,10 +278,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/supplier', 'orders')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('orders') ? 'text-blue-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('orders') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('orders') ? 'bg-blue-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('orders') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <ShoppingCart className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.orders')}</span>
@@ -291,10 +291,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/supplier', 'settlement')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('settlement') ? 'text-blue-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('settlement') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('settlement') ? 'bg-blue-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('settlement') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <Coins className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.settlement')}</span>
@@ -304,10 +304,10 @@ export const MobileBottomNav: React.FC = () => {
           <button
             onClick={() => handlePortalTab('/portal/supplier', 'accounts')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all ${
-              isTabActive('accounts') ? 'text-blue-950 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isTabActive('accounts') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('accounts') ? 'bg-blue-600 text-white shadow-xs' : ''}`}>
+            <div className={`p-1.5 rounded-xl transition-all ${isTabActive('accounts') ? 'bg-slate-900 text-white shadow-xs' : ''}`}>
               <WalletCards className="w-4 h-4" />
             </div>
             <span className="text-[10px] mt-1 truncate max-w-full">{t('mobileNav.accounts')}</span>

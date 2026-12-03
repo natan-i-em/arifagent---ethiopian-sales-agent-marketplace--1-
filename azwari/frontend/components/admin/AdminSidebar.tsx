@@ -83,7 +83,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         label: 'Orders for Delivery',
         icon: Truck,
         badge: activeDeliveriesCount > 0 ? `${activeDeliveriesCount} ready` : undefined,
-        badgeColor: 'bg-emerald-600 text-white font-bold',
+        badgeColor: 'bg-slate-700 text-white font-bold',
       },
       {
         id: 'users',
@@ -155,11 +155,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                 Addis Ababa Central Node
               </p>
-              <div className="mt-2 flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold text-slate-300 bg-white/10 px-2 py-0.5 rounded-md border border-white/10">
-                  Super Admin
-                </span>
-              </div>
             </div>
           </div>
         </div>
