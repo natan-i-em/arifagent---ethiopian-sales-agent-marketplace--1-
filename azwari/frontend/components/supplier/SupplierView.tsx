@@ -38,6 +38,7 @@ import {
 import { SupplierSidebar, SupplierTab } from './SupplierSidebar';
 import { SupplierProductManager } from './SupplierProductManager';
 import { SupplierProfileSettings } from './SupplierProfileSettings';
+import { DisputeEvidencePanel } from '../common/DisputeEvidencePanel';
 
 export const SupplierView: React.FC = () => {
   const { 
@@ -50,6 +51,7 @@ export const SupplierView: React.FC = () => {
     commissionLedger, 
     platformFeeLedger,
     settlementBatches,
+    disputes,
     salesPartners,
     confirmStock,
     settleCommissions,
@@ -74,7 +76,7 @@ export const SupplierView: React.FC = () => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab') as SupplierTab;
-      const validTabs: SupplierTab[] = ['overview', 'products', 'orders', 'settlement', 'accounts', 'settings'];
+      const validTabs: SupplierTab[] = ['overview', 'products', 'orders', 'settlement', 'accounts', 'disputes', 'settings'];
       if (validTabs.includes(tabParam)) return tabParam;
     }
     return 'overview';
@@ -1392,6 +1394,49 @@ export const SupplierView: React.FC = () => {
           )}
 
           {/* TAB 6: SETTINGS & BUSINESS PROFILE */}
+          {activeTab === 'disputes' && (
+            <section className="space-y-5">
+              <header className="glass-card rounded-3xl border border-white/90 p-6">
+                <h1 className="text-lg font-bold text-slate-900">Dispute casework</h1>
+                <p className="text-xs text-slate-500 mt-1">
+                  Review cases connected to your orders, add records or receipts, and follow the platform’s decision.
+                </p>
+              </header>
+              {disputes.length === 0 ? (
+                <div className="glass-card rounded-3xl border border-white/90 p-8 text-center text-xs text-slate-500">
+                  No disputes are currently linked to your orders.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {disputes.map((dispute) => (
+                    <article key={dispute.id} className="glass-card rounded-3xl border border-white/90 p-5 space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <h2 className="text-sm font-bold text-slate-900">
+                            {dispute.disputeNumber} <span className="font-normal text-slate-500">· Order {dispute.orderNumber}</span>
+                          </h2>
+                          <p className="text-xs text-slate-600 mt-1">
+                            Opened by {dispute.raisedByName} ({dispute.raisedByRole}) · {dispute.category.replace(/_/g, ' ')}
+                          </p>
+                        </div>
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-700">
+                          {dispute.status.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700 whitespace-pre-wrap">{dispute.reason}</p>
+                      {dispute.resolutionNote && (
+                        <p className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">
+                          Admin outcome: {dispute.resolutionDecision?.replace(/_/g, ' ')} — {dispute.resolutionNote}
+                        </p>
+                      )}
+                      <DisputeEvidencePanel dispute={dispute} />
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
           {activeTab === 'settings' && (
             <SupplierProfileSettings
               currentSupplier={currentSupplier}

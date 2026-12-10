@@ -130,8 +130,23 @@ export const CreateDisputeSchema = z.object({
 });
 
 export const ResolveDisputeSchema = z.object({
-  resolutionDecision: z.enum(['refund_customer', 'release_to_supplier', 'dismissed', 'custom_settlement']),
-  resolutionNote: z.string().min(3, 'Resolution justification is required'),
+  resolutionDecision: z.enum([
+    'release_agent_commission',
+    'cancel_order',
+    'refund_instruction_only',
+    'dismissed',
+  ]),
+  resolutionNote: z.string().trim().min(20, 'Explain the evidence and reasoning (at least 20 characters)').max(3000),
+});
+
+export const UpdateDisputeStatusSchema = z.object({
+  status: z.enum(['UNDER_REVIEW', 'AWAITING_EVIDENCE']),
+});
+
+export const DisputeEvidenceSchema = z.object({
+  evidenceType: z.enum(['payment_reference', 'delivery_proof', 'receipt', 'communication', 'note']),
+  content: z.string().trim().min(3, 'Evidence details are required').max(3000),
+  attachmentUrl: z.string().url().max(2048).refine((value) => value.startsWith('https://'), 'Attachment link must use HTTPS').optional().or(z.literal('')),
 });
 
 export const JoinWaitlistSchema = z.object({

@@ -323,9 +323,23 @@ exports.Prisma.DisputeScalarFieldEnum = {
   category: 'category',
   reason: 'reason',
   status: 'status',
+  previousOrderStatus: 'previousOrderStatus',
   resolution: 'resolution',
+  resolutionDecision: 'resolutionDecision',
+  resolutionNote: 'resolutionNote',
   resolvedAt: 'resolvedAt',
   resolvedBy: 'resolvedBy',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DisputeEvidenceScalarFieldEnum = {
+  id: 'id',
+  disputeId: 'disputeId',
+  evidenceType: 'evidenceType',
+  content: 'content',
+  attachmentUrl: 'attachmentUrl',
+  submittedByRole: 'submittedByRole',
+  submittedByName: 'submittedByName',
   createdAt: 'createdAt'
 };
 
@@ -541,6 +555,7 @@ exports.CommissionStatus = exports.$Enums.CommissionStatus = {
 exports.DisputeStatus = exports.$Enums.DisputeStatus = {
   OPEN: 'OPEN',
   UNDER_REVIEW: 'UNDER_REVIEW',
+  AWAITING_EVIDENCE: 'AWAITING_EVIDENCE',
   RESOLVED: 'RESOLVED',
   DISMISSED: 'DISMISSED'
 };
@@ -558,6 +573,7 @@ exports.Prisma.ModelName = {
   CommissionEscrow: 'CommissionEscrow',
   SettlementBatch: 'SettlementBatch',
   Dispute: 'Dispute',
+  DisputeEvidence: 'DisputeEvidence',
   SmsLog: 'SmsLog',
   AuditLog: 'AuditLog',
   PlatformFeeLedger: 'PlatformFeeLedger',

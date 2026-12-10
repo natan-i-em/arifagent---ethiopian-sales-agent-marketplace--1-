@@ -50,6 +50,7 @@ enum CommissionStatus {
 enum DisputeStatus {
   OPEN
   UNDER_REVIEW
+  AWAITING_EVIDENCE
   RESOLVED
   DISMISSED
 }
@@ -316,22 +317,40 @@ model SettlementBatch {
 }
 
 model Dispute {
-  id            String        @id @default(uuid())
-  disputeNumber String        @unique
-  orderId       String
-  order         Order         @relation(fields: [orderId], references: [id])
-  raisedByRole  String
-  raisedByName  String
-  category      String
-  reason        String
-  status        DisputeStatus @default(OPEN)
-  resolution    String?
-  resolvedAt    DateTime?
-  resolvedBy    String?
-  createdAt     DateTime      @default(now())
+  id                  String            @id @default(uuid())
+  disputeNumber       String            @unique
+  orderId             String
+  order               Order             @relation(fields: [orderId], references: [id])
+  raisedByRole        String
+  raisedByName        String
+  category            String
+  reason              String
+  status              DisputeStatus     @default(OPEN)
+  previousOrderStatus String?
+  resolution          String?
+  resolutionDecision  String?
+  resolutionNote      String?
+  resolvedAt          DateTime?
+  resolvedBy          String?
+  evidence            DisputeEvidence[]
+  createdAt           DateTime          @default(now())
 
   @@index([orderId])
   @@index([status])
+}
+
+model DisputeEvidence {
+  id              String   @id @default(uuid())
+  disputeId       String
+  dispute         Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  evidenceType    String
+  content         String
+  attachmentUrl   String?
+  submittedByRole String
+  submittedByName String
+  createdAt       DateTime @default(now())
+
+  @@index([disputeId, createdAt])
 }
 
 model SmsLog {

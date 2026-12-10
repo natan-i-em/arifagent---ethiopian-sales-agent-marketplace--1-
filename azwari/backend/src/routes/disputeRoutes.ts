@@ -1,21 +1,80 @@
 import { Router, Response } from 'express';
 import { prisma } from '../prisma.js';
-import { requireAuth, requireRole, optionalAuth, AuthenticatedRequest } from '../middleware/authMiddleware.js';
-import { validateBody, CreateDisputeSchema, ResolveDisputeSchema } from '../middleware/zodValidators.js';
+import { requireAuth, requireRole, AuthenticatedRequest } from '../middleware/authMiddleware.js';
+import {
+  validateBody,
+  CreateDisputeSchema,
+  DisputeEvidenceSchema,
+  ResolveDisputeSchema,
+  UpdateDisputeStatusSchema,
+} from '../middleware/zodValidators.js';
 import { cacheService } from '../services/cacheService.js';
+import { WalletService } from '../services/walletService.js';
 import { realtimeEmitter } from './realtimeRoutes.js';
 
 export const disputeRouter = Router();
 
-const prismaToUiDisputeStatus = (s: string) => {
-  const map: Record<string, string> = {
-    OPEN: 'open',
-    UNDER_REVIEW: 'under_review',
-    RESOLVED: 'resolved',
-    DISMISSED: 'dismissed',
-  };
-  return map[s] || 'open';
+const prismaToUiDisputeStatus = (status: string) => status.toLowerCase();
+
+const invalidateDisputeCaches = async () => {
+  await Promise.all([
+    cacheService.delPattern('cache:disputes:*'),
+    cacheService.delPattern('cache:orders:*'),
+    cacheService.delPattern('cache:commissions:*'),
+    cacheService.delPattern('cache:salesPartners:*'),
+    cacheService.delPattern('cache:wallet:*'),
+  ]);
 };
+
+const disputeInclude = {
+  order: {
+    include: {
+      commissionEscrow: true,
+      paymentReceipts: true,
+    },
+  },
+  evidence: { orderBy: { createdAt: 'asc' as const } },
+};
+
+const formatDispute = (dispute: any) => ({
+  id: dispute.id,
+  disputeNumber: dispute.disputeNumber,
+  orderId: dispute.orderId,
+  orderNumber: dispute.order?.orderNumber || 'ORD-N/A',
+  orderStatus: dispute.order?.status || undefined,
+  orderTotal: dispute.order?.totalAmount ? Number(dispute.order.totalAmount) : undefined,
+  commissionAmount: dispute.order?.commissionAmount ? Number(dispute.order.commissionAmount) : undefined,
+  commissionStatus: dispute.order?.commissionEscrow?.status || undefined,
+  paymentReceipts: (dispute.order?.paymentReceipts || []).map((receipt: any) => ({
+    provider: receipt.provider,
+    transactionReference: receipt.transactionReference,
+    amount: Number(receipt.amountTransferred),
+    imageUrl: receipt.receiptImageUrl || undefined,
+    verifiedAt: receipt.verifiedAt?.toISOString(),
+    rejectionReason: receipt.rejectionReason || undefined,
+    createdAt: receipt.createdAt.toISOString(),
+  })),
+  raisedByRole: dispute.raisedByRole,
+  raisedByName: dispute.raisedByName,
+  category: dispute.category,
+  reason: dispute.reason,
+  status: prismaToUiDisputeStatus(dispute.status),
+  previousOrderStatus: dispute.previousOrderStatus || undefined,
+  resolutionDecision: dispute.resolutionDecision || undefined,
+  resolutionNote: dispute.resolutionNote || undefined,
+  resolvedAt: dispute.resolvedAt?.toISOString(),
+  resolvedByAdmin: dispute.resolvedBy || undefined,
+  evidence: (dispute.evidence || []).map((item: any) => ({
+    id: item.id,
+    evidenceType: item.evidenceType,
+    content: item.content,
+    attachmentUrl: item.attachmentUrl || undefined,
+    submittedByRole: item.submittedByRole,
+    submittedByName: item.submittedByName,
+    createdAt: item.createdAt.toISOString(),
+  })),
+  createdAt: dispute.createdAt.toISOString(),
+});
 
 /**
  * GET /api/disputes
@@ -32,10 +91,7 @@ disputeRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Respo
     }
 
     let whereClause: any = {};
-
-    if (user.role === 'admin') {
-      whereClause = {};
-    } else if (user.role === 'supplier') {
+    if (user.role === 'supplier') {
       if (!user.businessId) {
         res.status(403).json({ success: false, error: 'No business profile linked to user' });
         return;
@@ -47,30 +103,17 @@ disputeRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Respo
         return;
       }
       whereClause = { order: { salesPartnerId: user.salesPartnerId } };
+    } else if (user.role !== 'admin') {
+      res.status(403).json({ success: false, error: 'Role cannot access disputes' });
+      return;
     }
 
-    const disputes = await prisma.dispute.findMany({
+    const records = await prisma.dispute.findMany({
       where: whereClause,
-      include: { order: true },
+      include: disputeInclude,
       orderBy: { createdAt: 'desc' },
     });
-
-    const formatted = disputes.map((d: any) => ({
-      id: d.id,
-      disputeNumber: d.disputeNumber,
-      orderId: d.orderId,
-      orderNumber: d.order?.orderNumber || 'ORD-N/A',
-      raisedByRole: d.raisedByRole as any,
-      raisedByName: d.raisedByName,
-      category: d.category as any,
-      reason: d.reason,
-      status: prismaToUiDisputeStatus(d.status),
-      resolutionDecision: d.resolution || undefined,
-      resolvedAt: d.resolvedAt ? d.resolvedAt.toISOString() : undefined,
-      resolvedByAdmin: d.resolvedBy || undefined,
-      createdAt: d.createdAt.toISOString(),
-    }));
-
+    const formatted = records.map(formatDispute);
     const responsePayload = { success: true, count: formatted.length, disputes: formatted };
     await cacheService.set(cacheKey, responsePayload, 60);
     res.status(200).json(responsePayload);
@@ -91,28 +134,31 @@ disputeRouter.post(
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
       const user = req.user!;
+      if (!['supplier', 'salesperson'].includes(user.role)) {
+        res.status(403).json({ success: false, error: 'Only involved suppliers or salespeople can open a dispute' });
+        return;
+      }
       const { orderId, category, reason } = req.body;
-
       const order = await prisma.order.findUnique({ where: { id: orderId } });
       if (!order) {
         res.status(404).json({ success: false, error: 'Order not found' });
         return;
       }
-
-      // Check ownership
-      if (user.role === 'supplier' && order.businessId !== user.businessId) {
-        res.status(403).json({ success: false, error: 'Forbidden: You do not own this order' });
+      if (
+        (user.role === 'supplier' && order.businessId !== user.businessId) ||
+        (user.role === 'salesperson' && order.salesPartnerId !== user.salesPartnerId)
+      ) {
+        res.status(403).json({ success: false, error: 'You are not a party to this order' });
         return;
       }
-      if (user.role === 'salesperson' && order.salesPartnerId !== user.salesPartnerId) {
-        res.status(403).json({ success: false, error: 'Forbidden: You are not assigned to this order' });
+      if (order.status === 'DISPUTED') {
+        res.status(409).json({ success: false, error: 'This order already has an active dispute' });
         return;
       }
 
-      const disputeNumber = `DISP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
+      const disputeNumber = `DISP-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
       const dispute = await prisma.$transaction(async (tx: any) => {
-        const createdDispute = await tx.dispute.create({
+        const created = await tx.dispute.create({
           data: {
             disputeNumber,
             orderId,
@@ -121,58 +167,167 @@ disputeRouter.post(
             category,
             reason,
             status: 'OPEN',
+            previousOrderStatus: order.status,
           },
         });
-
-        await tx.order.update({
-          where: { id: orderId },
+        const orderUpdate = await tx.order.updateMany({
+          where: { id: orderId, status: order.status },
           data: { status: 'DISPUTED' },
         });
-
+        if (orderUpdate.count !== 1) {
+          throw Object.assign(new Error('Order changed while the dispute was opening; refresh and try again'), { statusCode: 409 });
+        }
         await tx.auditLog.create({
           data: {
             actorRole: user.role,
             actorName: user.fullName || 'User',
             action: 'OPEN_DISPUTE',
             entityType: 'Dispute',
-            entityId: createdDispute.id,
+            entityId: created.id,
             businessId: order.businessId,
-            description: `Dispute #${createdDispute.disputeNumber} opened on order #${order.orderNumber} by ${user.role} ${user.fullName}. Category: ${category}.`,
+            description: `Dispute #${created.disputeNumber} opened on order #${order.orderNumber} by ${user.role} ${user.fullName}. Category: ${category}.`,
           },
         });
-
-        return createdDispute;
+        return created;
       });
 
-      await cacheService.delPattern('cache:disputes:*');
-      await cacheService.delPattern('cache:orders:*');
+      await invalidateDisputeCaches();
       realtimeEmitter.emit('change', { type: 'DISPUTE_CREATED', disputeId: dispute.id, orderId: dispute.orderId });
-
       res.status(201).json({
         success: true,
-        dispute: {
-          id: dispute.id,
-          disputeNumber: dispute.disputeNumber,
-          orderId: dispute.orderId,
-          orderNumber: order.orderNumber,
-          raisedByRole: dispute.raisedByRole,
-          raisedByName: dispute.raisedByName,
-          category: dispute.category,
-          reason: dispute.reason,
-          status: 'open',
-          createdAt: dispute.createdAt.toISOString(),
-        },
+        dispute: formatDispute({ ...dispute, order, evidence: [] }),
       });
     } catch (error: any) {
-      console.error('[Create Dispute Error]', error);
-      res.status(500).json({ success: false, error: error.message || 'Failed to create dispute' });
+      const status = error.statusCode || 500;
+      if (status === 500) console.error('[Create Dispute Error]', error);
+      res.status(status).json({ success: false, error: error.message || 'Failed to create dispute' });
+    }
+  }
+);
+
+/**
+ * POST /api/disputes/:id/evidence
+ * Adds a timestamped evidence item from an involved party or an admin.
+ */
+disputeRouter.post(
+  '/:id/evidence',
+  requireAuth,
+  validateBody(DisputeEvidenceSchema),
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const user = req.user!;
+      const dispute = await prisma.dispute.findUnique({
+        where: { id: req.params.id },
+        include: { order: true },
+      });
+      if (!dispute) {
+        res.status(404).json({ success: false, error: 'Dispute not found' });
+        return;
+      }
+      const isParty =
+        (user.role === 'supplier' && user.businessId === dispute.order.businessId) ||
+        (user.role === 'salesperson' && user.salesPartnerId === dispute.order.salesPartnerId);
+      if (user.role !== 'admin' && !isParty) {
+        res.status(403).json({ success: false, error: 'You are not a party to this dispute' });
+        return;
+      }
+      if (['RESOLVED', 'DISMISSED'].includes(dispute.status)) {
+        res.status(409).json({ success: false, error: 'Evidence cannot be added to a closed dispute' });
+        return;
+      }
+
+      const evidence = await prisma.$transaction(async (tx: any) => {
+        const created = await tx.disputeEvidence.create({
+          data: {
+            disputeId: dispute.id,
+            evidenceType: req.body.evidenceType,
+            content: req.body.content,
+            attachmentUrl: req.body.attachmentUrl || null,
+            submittedByRole: user.role,
+            submittedByName: user.fullName || user.role,
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorRole: user.role,
+            actorName: user.fullName || user.role,
+            action: 'ADD_DISPUTE_EVIDENCE',
+            entityType: 'Dispute',
+            entityId: dispute.id,
+            businessId: dispute.order.businessId,
+            description: `Evidence added to dispute #${dispute.disputeNumber} by ${user.fullName || user.role}. Type: ${req.body.evidenceType}.`,
+          },
+        });
+        return created;
+      });
+
+      await invalidateDisputeCaches();
+      realtimeEmitter.emit('change', { type: 'DISPUTE_EVIDENCE_ADDED', disputeId: dispute.id });
+      res.status(201).json({
+        success: true,
+        evidence: { ...evidence, createdAt: evidence.createdAt.toISOString() },
+      });
+    } catch (error: any) {
+      console.error('[Add Dispute Evidence Error]', error);
+      res.status(500).json({ success: false, error: error.message || 'Failed to add dispute evidence' });
+    }
+  }
+);
+
+/**
+ * PATCH /api/disputes/:id/status
+ * Admins move an open case into review or request evidence.
+ */
+disputeRouter.patch(
+  '/:id/status',
+  requireAuth,
+  requireRole('admin'),
+  validateBody(UpdateDisputeStatusSchema),
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const user = req.user!;
+      const { status } = req.body;
+      const updated = await prisma.$transaction(async (tx: any) => {
+        const dispute = await tx.dispute.findUnique({ where: { id: req.params.id }, include: { order: true } });
+        if (!dispute) throw Object.assign(new Error('Dispute not found'), { statusCode: 404 });
+        if (['RESOLVED', 'DISMISSED'].includes(dispute.status)) {
+          throw Object.assign(new Error('Closed disputes cannot change status'), { statusCode: 409 });
+        }
+        if (status === dispute.status) {
+          throw Object.assign(new Error(`Dispute is already ${status.toLowerCase().replace(/_/g, ' ')}`), { statusCode: 409 });
+        }
+        const result = await tx.dispute.updateMany({
+          where: { id: dispute.id, status: dispute.status },
+          data: { status },
+        });
+        if (result.count !== 1) throw Object.assign(new Error('Dispute changed; refresh and try again'), { statusCode: 409 });
+        await tx.auditLog.create({
+          data: {
+            actorRole: 'admin',
+            actorName: user.fullName || 'Admin',
+            action: 'UPDATE_DISPUTE_STATUS',
+            entityType: 'Dispute',
+            entityId: dispute.id,
+            businessId: dispute.order.businessId,
+            description: `Dispute #${dispute.disputeNumber} status changed from ${dispute.status} to ${status}.`,
+          },
+        });
+        return tx.dispute.findUnique({ where: { id: dispute.id }, include: disputeInclude });
+      });
+      await invalidateDisputeCaches();
+      realtimeEmitter.emit('change', { type: 'DISPUTE_STATUS_UPDATED', disputeId: updated.id });
+      res.status(200).json({ success: true, dispute: formatDispute(updated) });
+    } catch (error: any) {
+      const status = error.statusCode || 500;
+      if (status === 500) console.error('[Update Dispute Status Error]', error);
+      res.status(status).json({ success: false, error: error.message || 'Failed to update dispute status' });
     }
   }
 );
 
 /**
  * PATCH /api/disputes/:id/resolve
- * Admin resolves dispute with formal decision
+ * Admin resolves a case after review. Decisions have separate, explicit effects.
  */
 disputeRouter.patch(
   '/:id/resolve',
@@ -181,41 +336,58 @@ disputeRouter.patch(
   validateBody(ResolveDisputeSchema),
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
-      const { id } = req.params;
       const user = req.user!;
       const { resolutionDecision, resolutionNote } = req.body;
-
-      const dispute = await prisma.dispute.findUnique({
-        where: { id },
-        include: { order: { include: { commissionEscrow: true, items: true } } },
-      });
-
-      if (!dispute) {
-        res.status(404).json({ success: false, error: 'Dispute not found' });
-        return;
-      }
-
       const updated = await prisma.$transaction(async (tx: any) => {
-        const updatedDispute = await tx.dispute.update({
-          where: { id },
-          data: {
-            status: 'RESOLVED',
-            resolution: `${resolutionDecision}: ${resolutionNote}`,
-            resolvedAt: new Date(),
-            resolvedBy: user.fullName || 'Compliance Admin',
-          },
-          include: { order: true },
+        const dispute = await tx.dispute.findUnique({
+          where: { id: req.params.id },
+          include: { order: { include: { commissionEscrow: true, items: true } } },
         });
+        if (!dispute) throw Object.assign(new Error('Dispute not found'), { statusCode: 404 });
+        if (dispute.status !== 'UNDER_REVIEW') {
+          throw Object.assign(new Error('Move the dispute to Under review before resolving it'), { statusCode: 409 });
+        }
 
-        // Effectuate decision on order
-        if (resolutionDecision === 'refund_customer') {
-          // Restore stock and cancel order
+        const order = dispute.order;
+        if (resolutionDecision === 'release_agent_commission') {
+          if (!dispute.previousOrderStatus || ['CANCELLED', 'CANCELLED_OUT_OF_STOCK'].includes(dispute.previousOrderStatus)) {
+            throw Object.assign(new Error('The saved order history does not support a safe commission release decision'), { statusCode: 409 });
+          }
+          if (!order.commissionEscrow || order.commissionEscrow.status === 'FORFEITED') {
+            throw Object.assign(new Error('No releasable commission escrow exists for this order'), { statusCode: 409 });
+          }
           await tx.order.update({
-            where: { id: dispute.orderId },
-            data: { status: 'CANCELLED' },
+            where: { id: order.id },
+            data: {
+              status: 'DELIVERED',
+              ...(dispute.previousOrderStatus === 'DELIVERED' ? {} : { deliveredAt: new Date() }),
+            },
           });
-
-          for (const item of dispute.order.items) {
+          if (order.commissionEscrow.status === 'PENDING_ESCROW') {
+            const commissionAmount = Number(order.commissionEscrow.amount);
+            await tx.commissionEscrow.update({
+              where: { id: order.commissionEscrow.id },
+              data: { status: 'ELIGIBLE', eligibleAt: new Date() },
+            });
+            await tx.salesPartner.update({
+              where: { id: order.salesPartnerId },
+              data: {
+                totalAttributedSales: { increment: order.subtotalAmount },
+                eligibleCommissions: { increment: commissionAmount },
+                pendingCommissions: { decrement: commissionAmount },
+              },
+            });
+          }
+          await tx.platformFeeLedger.updateMany({ where: { orderId: order.id }, data: { status: 'secured' } });
+        } else if (resolutionDecision === 'cancel_order') {
+          if (!dispute.previousOrderStatus || ['DELIVERED', 'DISPATCHED', 'CANCELLED', 'CANCELLED_OUT_OF_STOCK'].includes(dispute.previousOrderStatus)) {
+            throw Object.assign(new Error('This order state cannot safely be cancelled by arbitration'), { statusCode: 409 });
+          }
+          if (order.commissionEscrow && order.commissionEscrow.status !== 'PENDING_ESCROW') {
+            throw Object.assign(new Error('Commission escrow has already advanced; cancellation needs a separate finance review'), { statusCode: 409 });
+          }
+          await tx.order.update({ where: { id: order.id }, data: { status: 'CANCELLED' } });
+          for (const item of order.items) {
             await tx.product.update({
               where: { id: item.productId },
               data: { stock: { increment: item.quantity } },
@@ -227,69 +399,65 @@ disputeRouter.patch(
               });
             }
           }
-
-          if (dispute.order.commissionEscrow && dispute.order.commissionEscrow.status !== 'PAID') {
+          if (order.commissionEscrow && order.commissionEscrow.status !== 'FORFEITED') {
             await tx.commissionEscrow.update({
-              where: { id: dispute.order.commissionEscrow.id },
+              where: { id: order.commissionEscrow.id },
               data: { status: 'FORFEITED' },
             });
+            await tx.salesPartner.update({
+              where: { id: order.salesPartnerId },
+              data: { pendingCommissions: { decrement: Number(order.commissionEscrow.amount) } },
+            });
+            await WalletService.releaseCommission(order.id, tx);
           }
-
-          await tx.platformFeeLedger.updateMany({
-            where: { orderId: dispute.orderId },
-            data: { status: 'reversed' },
-          });
-        } else {
-          // release_to_supplier or dismissed
-          await tx.order.update({
-            where: { id: dispute.orderId },
-            data: { status: 'DELIVERED' },
-          });
-
-          if (dispute.order.commissionEscrow && dispute.order.commissionEscrow.status === 'PENDING_ESCROW') {
-            await tx.commissionEscrow.update({
-              where: { id: dispute.order.commissionEscrow.id },
-              data: { status: 'ELIGIBLE', eligibleAt: new Date() },
+          await tx.platformFeeLedger.updateMany({ where: { orderId: order.id }, data: { status: 'reversed' } });
+        } else if (resolutionDecision === 'dismissed') {
+          if (dispute.previousOrderStatus) {
+            await tx.order.update({
+              where: { id: order.id },
+              data: { status: dispute.previousOrderStatus },
             });
           }
         }
 
+        const finalStatus = resolutionDecision === 'dismissed' ? 'DISMISSED' : 'RESOLVED';
+        const result = await tx.dispute.updateMany({
+          where: { id: dispute.id, status: 'UNDER_REVIEW' },
+          data: {
+            status: finalStatus,
+            resolution: `${resolutionDecision}: ${resolutionNote}`,
+            resolutionDecision,
+            resolutionNote,
+            resolvedAt: new Date(),
+            resolvedBy: user.fullName || 'Compliance Admin',
+          },
+        });
+        if (result.count !== 1) throw Object.assign(new Error('Dispute changed; refresh and try again'), { statusCode: 409 });
+
+        const extraNote = resolutionDecision === 'refund_instruction_only'
+          ? ' No refund was issued automatically; the note records an instruction only.'
+          : '';
         await tx.auditLog.create({
           data: {
             actorRole: 'admin',
             actorName: user.fullName || 'Admin',
             action: 'RESOLVE_DISPUTE',
             entityType: 'Dispute',
-            entityId: id,
-            businessId: dispute.order.businessId,
-            description: `Dispute #${dispute.disputeNumber} resolved by admin. Decision: ${resolutionDecision}. Note: ${resolutionNote}`,
+            entityId: dispute.id,
+            businessId: order.businessId,
+            description: `Dispute #${dispute.disputeNumber} resolved. Decision: ${resolutionDecision}. Note: ${resolutionNote}.${extraNote}`,
           },
         });
-
-        return updatedDispute;
+        return tx.dispute.findUnique({ where: { id: dispute.id }, include: disputeInclude });
       });
 
-      await cacheService.delPattern('cache:disputes:*');
-      await cacheService.delPattern('cache:orders:*');
-      await cacheService.delPattern('cache:commissions:*');
+      await invalidateDisputeCaches();
       realtimeEmitter.emit('change', { type: 'DISPUTE_RESOLVED', disputeId: updated.id, orderId: updated.orderId });
-
-      res.status(200).json({
-        success: true,
-        dispute: {
-          id: updated.id,
-          disputeNumber: updated.disputeNumber,
-          orderId: updated.orderId,
-          orderNumber: updated.order?.orderNumber || 'ORD-N/A',
-          status: 'resolved',
-          resolutionDecision: updated.resolution,
-          resolvedAt: updated.resolvedAt?.toISOString(),
-          resolvedByAdmin: updated.resolvedBy,
-        },
-      });
+      res.status(200).json({ success: true, dispute: formatDispute(updated) });
     } catch (error: any) {
-      console.error('[Resolve Dispute Error]', error);
-      res.status(500).json({ success: false, error: error.message || 'Failed to resolve dispute' });
+      const status = error.statusCode || 500;
+      if (status === 500) console.error('[Resolve Dispute Error]', error);
+      res.status(status).json({ success: false, error: error.message || 'Failed to resolve dispute' });
     }
   }
 );

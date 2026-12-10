@@ -305,11 +305,36 @@ export interface Dispute {
   raisedByName: string;
   category: 'unverified_payment' | 'delayed_delivery' | 'wrong_item' | 'commission_discrepancy' | 'supplier_unresponsive';
   reason: string;
-  status: 'open' | 'under_review' | 'resolved' | 'dismissed';
+  status: 'open' | 'under_review' | 'awaiting_evidence' | 'resolved' | 'dismissed';
+  orderStatus?: string;
+  orderTotal?: number;
+  commissionAmount?: number;
+  commissionStatus?: string;
+  previousOrderStatus?: string;
+  paymentReceipts?: {
+    provider: string;
+    transactionReference: string;
+    amount: number;
+    imageUrl?: string;
+    verifiedAt?: string;
+    rejectionReason?: string;
+    createdAt: string;
+  }[];
+  evidence: DisputeEvidence[];
   resolutionDecision?: string;
   resolutionNote?: string;
   resolvedAt?: string;
   resolvedByAdmin?: string;
+  createdAt: string;
+}
+
+export interface DisputeEvidence {
+  id: string;
+  evidenceType: 'payment_reference' | 'delivery_proof' | 'receipt' | 'communication' | 'note' | string;
+  content: string;
+  attachmentUrl?: string;
+  submittedByRole: string;
+  submittedByName: string;
   createdAt: string;
 }
 

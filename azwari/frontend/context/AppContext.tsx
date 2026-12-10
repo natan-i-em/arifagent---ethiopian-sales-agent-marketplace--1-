@@ -138,8 +138,17 @@ export interface AppContextType {
     reason: string,
     raisedByRole: 'salesperson' | 'supplier' | 'customer',
     raisedByName: string
-  ) => boolean;
-  resolveDispute: (disputeId: string, decision: string, note: string) => boolean;
+  ) => Promise<boolean>;
+  resolveDispute: (disputeId: string, decision: string, note: string) => Promise<boolean>;
+  updateDisputeStatus: (disputeId: string, status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE') => Promise<boolean>;
+  submitDisputeEvidence: (
+    disputeId: string,
+    data: {
+      evidenceType: Dispute['evidence'][number]['evidenceType'];
+      content: string;
+      attachmentUrl?: string;
+    }
+  ) => Promise<boolean>;
   verifyBusiness: (businessId: string, status: VerificationStatus) => boolean;
   registerSupplier: (supplierData: {
     businessName?: string;
@@ -263,6 +272,8 @@ const AppFacadeBridge: React.FC<{ children: React.ReactNode }> = ({ children }) 
     settlePlatformFee: finance.settlePlatformFee,
     createDispute: finance.createDispute,
     resolveDispute: finance.resolveDispute,
+    updateDisputeStatus: finance.updateDisputeStatus,
+    submitDisputeEvidence: finance.submitDisputeEvidence,
 
     // Waitlist
     waitlist: waitlist.waitlist,

@@ -74,6 +74,11 @@ export type SettlementBatch = $Result.DefaultSelection<Prisma.$SettlementBatchPa
  */
 export type Dispute = $Result.DefaultSelection<Prisma.$DisputePayload>
 /**
+ * Model DisputeEvidence
+ * 
+ */
+export type DisputeEvidence = $Result.DefaultSelection<Prisma.$DisputeEvidencePayload>
+/**
  * Model SmsLog
  * 
  */
@@ -183,6 +188,7 @@ export type CommissionStatus = (typeof CommissionStatus)[keyof typeof Commission
 export const DisputeStatus: {
   OPEN: 'OPEN',
   UNDER_REVIEW: 'UNDER_REVIEW',
+  AWAITING_EVIDENCE: 'AWAITING_EVIDENCE',
   RESOLVED: 'RESOLVED',
   DISMISSED: 'DISMISSED'
 };
@@ -448,6 +454,16 @@ export class PrismaClient<
     * ```
     */
   get dispute(): Prisma.DisputeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.disputeEvidence`: Exposes CRUD operations for the **DisputeEvidence** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DisputeEvidences
+    * const disputeEvidences = await prisma.disputeEvidence.findMany()
+    * ```
+    */
+  get disputeEvidence(): Prisma.DisputeEvidenceDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.smsLog`: Exposes CRUD operations for the **SmsLog** model.
@@ -1011,6 +1027,7 @@ export namespace Prisma {
     CommissionEscrow: 'CommissionEscrow',
     SettlementBatch: 'SettlementBatch',
     Dispute: 'Dispute',
+    DisputeEvidence: 'DisputeEvidence',
     SmsLog: 'SmsLog',
     AuditLog: 'AuditLog',
     PlatformFeeLedger: 'PlatformFeeLedger',
@@ -1040,7 +1057,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "business" | "supplierPaymentAccount" | "salesPartner" | "product" | "productVariant" | "order" | "orderItem" | "paymentReceipt" | "commissionEscrow" | "settlementBatch" | "dispute" | "smsLog" | "auditLog" | "platformFeeLedger" | "waitlistEntry" | "analyticsEvent" | "idempotencyRecord" | "wallet" | "walletTransaction" | "deposit" | "payout" | "cachedBank"
+      modelProps: "user" | "business" | "supplierPaymentAccount" | "salesPartner" | "product" | "productVariant" | "order" | "orderItem" | "paymentReceipt" | "commissionEscrow" | "settlementBatch" | "dispute" | "disputeEvidence" | "smsLog" | "auditLog" | "platformFeeLedger" | "waitlistEntry" | "analyticsEvent" | "idempotencyRecord" | "wallet" | "walletTransaction" | "deposit" | "payout" | "cachedBank"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1929,6 +1946,80 @@ export namespace Prisma {
           count: {
             args: Prisma.DisputeCountArgs<ExtArgs>
             result: $Utils.Optional<DisputeCountAggregateOutputType> | number
+          }
+        }
+      }
+      DisputeEvidence: {
+        payload: Prisma.$DisputeEvidencePayload<ExtArgs>
+        fields: Prisma.DisputeEvidenceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DisputeEvidenceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DisputeEvidenceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          findFirst: {
+            args: Prisma.DisputeEvidenceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DisputeEvidenceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          findMany: {
+            args: Prisma.DisputeEvidenceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>[]
+          }
+          create: {
+            args: Prisma.DisputeEvidenceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          createMany: {
+            args: Prisma.DisputeEvidenceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DisputeEvidenceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>[]
+          }
+          delete: {
+            args: Prisma.DisputeEvidenceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          update: {
+            args: Prisma.DisputeEvidenceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          deleteMany: {
+            args: Prisma.DisputeEvidenceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DisputeEvidenceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DisputeEvidenceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>[]
+          }
+          upsert: {
+            args: Prisma.DisputeEvidenceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DisputeEvidencePayload>
+          }
+          aggregate: {
+            args: Prisma.DisputeEvidenceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDisputeEvidence>
+          }
+          groupBy: {
+            args: Prisma.DisputeEvidenceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DisputeEvidenceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DisputeEvidenceCountArgs<ExtArgs>
+            result: $Utils.Optional<DisputeEvidenceCountAggregateOutputType> | number
           }
         }
       }
@@ -2854,6 +2945,7 @@ export namespace Prisma {
     commissionEscrow?: CommissionEscrowOmit
     settlementBatch?: SettlementBatchOmit
     dispute?: DisputeOmit
+    disputeEvidence?: DisputeEvidenceOmit
     smsLog?: SmsLogOmit
     auditLog?: AuditLogOmit
     platformFeeLedger?: PlatformFeeLedgerOmit
@@ -3253,6 +3345,37 @@ export namespace Prisma {
    */
   export type SettlementBatchCountOutputTypeCountCommissionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CommissionEscrowWhereInput
+  }
+
+
+  /**
+   * Count Type DisputeCountOutputType
+   */
+
+  export type DisputeCountOutputType = {
+    evidence: number
+  }
+
+  export type DisputeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    evidence?: boolean | DisputeCountOutputTypeCountEvidenceArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * DisputeCountOutputType without action
+   */
+  export type DisputeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeCountOutputType
+     */
+    select?: DisputeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * DisputeCountOutputType without action
+   */
+  export type DisputeCountOutputTypeCountEvidenceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DisputeEvidenceWhereInput
   }
 
 
@@ -17331,7 +17454,10 @@ export namespace Prisma {
     category: string | null
     reason: string | null
     status: $Enums.DisputeStatus | null
+    previousOrderStatus: string | null
     resolution: string | null
+    resolutionDecision: string | null
+    resolutionNote: string | null
     resolvedAt: Date | null
     resolvedBy: string | null
     createdAt: Date | null
@@ -17346,7 +17472,10 @@ export namespace Prisma {
     category: string | null
     reason: string | null
     status: $Enums.DisputeStatus | null
+    previousOrderStatus: string | null
     resolution: string | null
+    resolutionDecision: string | null
+    resolutionNote: string | null
     resolvedAt: Date | null
     resolvedBy: string | null
     createdAt: Date | null
@@ -17361,7 +17490,10 @@ export namespace Prisma {
     category: number
     reason: number
     status: number
+    previousOrderStatus: number
     resolution: number
+    resolutionDecision: number
+    resolutionNote: number
     resolvedAt: number
     resolvedBy: number
     createdAt: number
@@ -17378,7 +17510,10 @@ export namespace Prisma {
     category?: true
     reason?: true
     status?: true
+    previousOrderStatus?: true
     resolution?: true
+    resolutionDecision?: true
+    resolutionNote?: true
     resolvedAt?: true
     resolvedBy?: true
     createdAt?: true
@@ -17393,7 +17528,10 @@ export namespace Prisma {
     category?: true
     reason?: true
     status?: true
+    previousOrderStatus?: true
     resolution?: true
+    resolutionDecision?: true
+    resolutionNote?: true
     resolvedAt?: true
     resolvedBy?: true
     createdAt?: true
@@ -17408,7 +17546,10 @@ export namespace Prisma {
     category?: true
     reason?: true
     status?: true
+    previousOrderStatus?: true
     resolution?: true
+    resolutionDecision?: true
+    resolutionNote?: true
     resolvedAt?: true
     resolvedBy?: true
     createdAt?: true
@@ -17496,7 +17637,10 @@ export namespace Prisma {
     category: string
     reason: string
     status: $Enums.DisputeStatus
+    previousOrderStatus: string | null
     resolution: string | null
+    resolutionDecision: string | null
+    resolutionNote: string | null
     resolvedAt: Date | null
     resolvedBy: string | null
     createdAt: Date
@@ -17528,11 +17672,16 @@ export namespace Prisma {
     category?: boolean
     reason?: boolean
     status?: boolean
+    previousOrderStatus?: boolean
     resolution?: boolean
+    resolutionDecision?: boolean
+    resolutionNote?: boolean
     resolvedAt?: boolean
     resolvedBy?: boolean
     createdAt?: boolean
     order?: boolean | OrderDefaultArgs<ExtArgs>
+    evidence?: boolean | Dispute$evidenceArgs<ExtArgs>
+    _count?: boolean | DisputeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["dispute"]>
 
   export type DisputeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -17544,7 +17693,10 @@ export namespace Prisma {
     category?: boolean
     reason?: boolean
     status?: boolean
+    previousOrderStatus?: boolean
     resolution?: boolean
+    resolutionDecision?: boolean
+    resolutionNote?: boolean
     resolvedAt?: boolean
     resolvedBy?: boolean
     createdAt?: boolean
@@ -17560,7 +17712,10 @@ export namespace Prisma {
     category?: boolean
     reason?: boolean
     status?: boolean
+    previousOrderStatus?: boolean
     resolution?: boolean
+    resolutionDecision?: boolean
+    resolutionNote?: boolean
     resolvedAt?: boolean
     resolvedBy?: boolean
     createdAt?: boolean
@@ -17576,15 +17731,20 @@ export namespace Prisma {
     category?: boolean
     reason?: boolean
     status?: boolean
+    previousOrderStatus?: boolean
     resolution?: boolean
+    resolutionDecision?: boolean
+    resolutionNote?: boolean
     resolvedAt?: boolean
     resolvedBy?: boolean
     createdAt?: boolean
   }
 
-  export type DisputeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "disputeNumber" | "orderId" | "raisedByRole" | "raisedByName" | "category" | "reason" | "status" | "resolution" | "resolvedAt" | "resolvedBy" | "createdAt", ExtArgs["result"]["dispute"]>
+  export type DisputeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "disputeNumber" | "orderId" | "raisedByRole" | "raisedByName" | "category" | "reason" | "status" | "previousOrderStatus" | "resolution" | "resolutionDecision" | "resolutionNote" | "resolvedAt" | "resolvedBy" | "createdAt", ExtArgs["result"]["dispute"]>
   export type DisputeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     order?: boolean | OrderDefaultArgs<ExtArgs>
+    evidence?: boolean | Dispute$evidenceArgs<ExtArgs>
+    _count?: boolean | DisputeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DisputeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     order?: boolean | OrderDefaultArgs<ExtArgs>
@@ -17597,6 +17757,7 @@ export namespace Prisma {
     name: "Dispute"
     objects: {
       order: Prisma.$OrderPayload<ExtArgs>
+      evidence: Prisma.$DisputeEvidencePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17607,7 +17768,10 @@ export namespace Prisma {
       category: string
       reason: string
       status: $Enums.DisputeStatus
+      previousOrderStatus: string | null
       resolution: string | null
+      resolutionDecision: string | null
+      resolutionNote: string | null
       resolvedAt: Date | null
       resolvedBy: string | null
       createdAt: Date
@@ -18006,6 +18170,7 @@ export namespace Prisma {
   export interface Prisma__DisputeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     order<T extends OrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrderDefaultArgs<ExtArgs>>): Prisma__OrderClient<$Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    evidence<T extends Dispute$evidenceArgs<ExtArgs> = {}>(args?: Subset<T, Dispute$evidenceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -18043,7 +18208,10 @@ export namespace Prisma {
     readonly category: FieldRef<"Dispute", 'String'>
     readonly reason: FieldRef<"Dispute", 'String'>
     readonly status: FieldRef<"Dispute", 'DisputeStatus'>
+    readonly previousOrderStatus: FieldRef<"Dispute", 'String'>
     readonly resolution: FieldRef<"Dispute", 'String'>
+    readonly resolutionDecision: FieldRef<"Dispute", 'String'>
+    readonly resolutionNote: FieldRef<"Dispute", 'String'>
     readonly resolvedAt: FieldRef<"Dispute", 'DateTime'>
     readonly resolvedBy: FieldRef<"Dispute", 'String'>
     readonly createdAt: FieldRef<"Dispute", 'DateTime'>
@@ -18443,6 +18611,30 @@ export namespace Prisma {
   }
 
   /**
+   * Dispute.evidence
+   */
+  export type Dispute$evidenceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    where?: DisputeEvidenceWhereInput
+    orderBy?: DisputeEvidenceOrderByWithRelationInput | DisputeEvidenceOrderByWithRelationInput[]
+    cursor?: DisputeEvidenceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DisputeEvidenceScalarFieldEnum | DisputeEvidenceScalarFieldEnum[]
+  }
+
+  /**
    * Dispute without action
    */
   export type DisputeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18458,6 +18650,1103 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: DisputeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DisputeEvidence
+   */
+
+  export type AggregateDisputeEvidence = {
+    _count: DisputeEvidenceCountAggregateOutputType | null
+    _min: DisputeEvidenceMinAggregateOutputType | null
+    _max: DisputeEvidenceMaxAggregateOutputType | null
+  }
+
+  export type DisputeEvidenceMinAggregateOutputType = {
+    id: string | null
+    disputeId: string | null
+    evidenceType: string | null
+    content: string | null
+    attachmentUrl: string | null
+    submittedByRole: string | null
+    submittedByName: string | null
+    createdAt: Date | null
+  }
+
+  export type DisputeEvidenceMaxAggregateOutputType = {
+    id: string | null
+    disputeId: string | null
+    evidenceType: string | null
+    content: string | null
+    attachmentUrl: string | null
+    submittedByRole: string | null
+    submittedByName: string | null
+    createdAt: Date | null
+  }
+
+  export type DisputeEvidenceCountAggregateOutputType = {
+    id: number
+    disputeId: number
+    evidenceType: number
+    content: number
+    attachmentUrl: number
+    submittedByRole: number
+    submittedByName: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type DisputeEvidenceMinAggregateInputType = {
+    id?: true
+    disputeId?: true
+    evidenceType?: true
+    content?: true
+    attachmentUrl?: true
+    submittedByRole?: true
+    submittedByName?: true
+    createdAt?: true
+  }
+
+  export type DisputeEvidenceMaxAggregateInputType = {
+    id?: true
+    disputeId?: true
+    evidenceType?: true
+    content?: true
+    attachmentUrl?: true
+    submittedByRole?: true
+    submittedByName?: true
+    createdAt?: true
+  }
+
+  export type DisputeEvidenceCountAggregateInputType = {
+    id?: true
+    disputeId?: true
+    evidenceType?: true
+    content?: true
+    attachmentUrl?: true
+    submittedByRole?: true
+    submittedByName?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type DisputeEvidenceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DisputeEvidence to aggregate.
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DisputeEvidences to fetch.
+     */
+    orderBy?: DisputeEvidenceOrderByWithRelationInput | DisputeEvidenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DisputeEvidenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DisputeEvidences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DisputeEvidences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DisputeEvidences
+    **/
+    _count?: true | DisputeEvidenceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DisputeEvidenceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DisputeEvidenceMaxAggregateInputType
+  }
+
+  export type GetDisputeEvidenceAggregateType<T extends DisputeEvidenceAggregateArgs> = {
+        [P in keyof T & keyof AggregateDisputeEvidence]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDisputeEvidence[P]>
+      : GetScalarType<T[P], AggregateDisputeEvidence[P]>
+  }
+
+
+
+
+  export type DisputeEvidenceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DisputeEvidenceWhereInput
+    orderBy?: DisputeEvidenceOrderByWithAggregationInput | DisputeEvidenceOrderByWithAggregationInput[]
+    by: DisputeEvidenceScalarFieldEnum[] | DisputeEvidenceScalarFieldEnum
+    having?: DisputeEvidenceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DisputeEvidenceCountAggregateInputType | true
+    _min?: DisputeEvidenceMinAggregateInputType
+    _max?: DisputeEvidenceMaxAggregateInputType
+  }
+
+  export type DisputeEvidenceGroupByOutputType = {
+    id: string
+    disputeId: string
+    evidenceType: string
+    content: string
+    attachmentUrl: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt: Date
+    _count: DisputeEvidenceCountAggregateOutputType | null
+    _min: DisputeEvidenceMinAggregateOutputType | null
+    _max: DisputeEvidenceMaxAggregateOutputType | null
+  }
+
+  type GetDisputeEvidenceGroupByPayload<T extends DisputeEvidenceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DisputeEvidenceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DisputeEvidenceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DisputeEvidenceGroupByOutputType[P]>
+            : GetScalarType<T[P], DisputeEvidenceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DisputeEvidenceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    disputeId?: boolean
+    evidenceType?: boolean
+    content?: boolean
+    attachmentUrl?: boolean
+    submittedByRole?: boolean
+    submittedByName?: boolean
+    createdAt?: boolean
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["disputeEvidence"]>
+
+  export type DisputeEvidenceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    disputeId?: boolean
+    evidenceType?: boolean
+    content?: boolean
+    attachmentUrl?: boolean
+    submittedByRole?: boolean
+    submittedByName?: boolean
+    createdAt?: boolean
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["disputeEvidence"]>
+
+  export type DisputeEvidenceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    disputeId?: boolean
+    evidenceType?: boolean
+    content?: boolean
+    attachmentUrl?: boolean
+    submittedByRole?: boolean
+    submittedByName?: boolean
+    createdAt?: boolean
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["disputeEvidence"]>
+
+  export type DisputeEvidenceSelectScalar = {
+    id?: boolean
+    disputeId?: boolean
+    evidenceType?: boolean
+    content?: boolean
+    attachmentUrl?: boolean
+    submittedByRole?: boolean
+    submittedByName?: boolean
+    createdAt?: boolean
+  }
+
+  export type DisputeEvidenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "disputeId" | "evidenceType" | "content" | "attachmentUrl" | "submittedByRole" | "submittedByName" | "createdAt", ExtArgs["result"]["disputeEvidence"]>
+  export type DisputeEvidenceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }
+  export type DisputeEvidenceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }
+  export type DisputeEvidenceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    dispute?: boolean | DisputeDefaultArgs<ExtArgs>
+  }
+
+  export type $DisputeEvidencePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DisputeEvidence"
+    objects: {
+      dispute: Prisma.$DisputePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      disputeId: string
+      evidenceType: string
+      content: string
+      attachmentUrl: string | null
+      submittedByRole: string
+      submittedByName: string
+      createdAt: Date
+    }, ExtArgs["result"]["disputeEvidence"]>
+    composites: {}
+  }
+
+  type DisputeEvidenceGetPayload<S extends boolean | null | undefined | DisputeEvidenceDefaultArgs> = $Result.GetResult<Prisma.$DisputeEvidencePayload, S>
+
+  type DisputeEvidenceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DisputeEvidenceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DisputeEvidenceCountAggregateInputType | true
+    }
+
+  export interface DisputeEvidenceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DisputeEvidence'], meta: { name: 'DisputeEvidence' } }
+    /**
+     * Find zero or one DisputeEvidence that matches the filter.
+     * @param {DisputeEvidenceFindUniqueArgs} args - Arguments to find a DisputeEvidence
+     * @example
+     * // Get one DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DisputeEvidenceFindUniqueArgs>(args: SelectSubset<T, DisputeEvidenceFindUniqueArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DisputeEvidence that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DisputeEvidenceFindUniqueOrThrowArgs} args - Arguments to find a DisputeEvidence
+     * @example
+     * // Get one DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DisputeEvidenceFindUniqueOrThrowArgs>(args: SelectSubset<T, DisputeEvidenceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DisputeEvidence that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceFindFirstArgs} args - Arguments to find a DisputeEvidence
+     * @example
+     * // Get one DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DisputeEvidenceFindFirstArgs>(args?: SelectSubset<T, DisputeEvidenceFindFirstArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DisputeEvidence that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceFindFirstOrThrowArgs} args - Arguments to find a DisputeEvidence
+     * @example
+     * // Get one DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DisputeEvidenceFindFirstOrThrowArgs>(args?: SelectSubset<T, DisputeEvidenceFindFirstOrThrowArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DisputeEvidences that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DisputeEvidences
+     * const disputeEvidences = await prisma.disputeEvidence.findMany()
+     * 
+     * // Get first 10 DisputeEvidences
+     * const disputeEvidences = await prisma.disputeEvidence.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const disputeEvidenceWithIdOnly = await prisma.disputeEvidence.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DisputeEvidenceFindManyArgs>(args?: SelectSubset<T, DisputeEvidenceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DisputeEvidence.
+     * @param {DisputeEvidenceCreateArgs} args - Arguments to create a DisputeEvidence.
+     * @example
+     * // Create one DisputeEvidence
+     * const DisputeEvidence = await prisma.disputeEvidence.create({
+     *   data: {
+     *     // ... data to create a DisputeEvidence
+     *   }
+     * })
+     * 
+     */
+    create<T extends DisputeEvidenceCreateArgs>(args: SelectSubset<T, DisputeEvidenceCreateArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DisputeEvidences.
+     * @param {DisputeEvidenceCreateManyArgs} args - Arguments to create many DisputeEvidences.
+     * @example
+     * // Create many DisputeEvidences
+     * const disputeEvidence = await prisma.disputeEvidence.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DisputeEvidenceCreateManyArgs>(args?: SelectSubset<T, DisputeEvidenceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DisputeEvidences and returns the data saved in the database.
+     * @param {DisputeEvidenceCreateManyAndReturnArgs} args - Arguments to create many DisputeEvidences.
+     * @example
+     * // Create many DisputeEvidences
+     * const disputeEvidence = await prisma.disputeEvidence.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DisputeEvidences and only return the `id`
+     * const disputeEvidenceWithIdOnly = await prisma.disputeEvidence.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DisputeEvidenceCreateManyAndReturnArgs>(args?: SelectSubset<T, DisputeEvidenceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DisputeEvidence.
+     * @param {DisputeEvidenceDeleteArgs} args - Arguments to delete one DisputeEvidence.
+     * @example
+     * // Delete one DisputeEvidence
+     * const DisputeEvidence = await prisma.disputeEvidence.delete({
+     *   where: {
+     *     // ... filter to delete one DisputeEvidence
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DisputeEvidenceDeleteArgs>(args: SelectSubset<T, DisputeEvidenceDeleteArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DisputeEvidence.
+     * @param {DisputeEvidenceUpdateArgs} args - Arguments to update one DisputeEvidence.
+     * @example
+     * // Update one DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DisputeEvidenceUpdateArgs>(args: SelectSubset<T, DisputeEvidenceUpdateArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DisputeEvidences.
+     * @param {DisputeEvidenceDeleteManyArgs} args - Arguments to filter DisputeEvidences to delete.
+     * @example
+     * // Delete a few DisputeEvidences
+     * const { count } = await prisma.disputeEvidence.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DisputeEvidenceDeleteManyArgs>(args?: SelectSubset<T, DisputeEvidenceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DisputeEvidences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DisputeEvidences
+     * const disputeEvidence = await prisma.disputeEvidence.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DisputeEvidenceUpdateManyArgs>(args: SelectSubset<T, DisputeEvidenceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DisputeEvidences and returns the data updated in the database.
+     * @param {DisputeEvidenceUpdateManyAndReturnArgs} args - Arguments to update many DisputeEvidences.
+     * @example
+     * // Update many DisputeEvidences
+     * const disputeEvidence = await prisma.disputeEvidence.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DisputeEvidences and only return the `id`
+     * const disputeEvidenceWithIdOnly = await prisma.disputeEvidence.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DisputeEvidenceUpdateManyAndReturnArgs>(args: SelectSubset<T, DisputeEvidenceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DisputeEvidence.
+     * @param {DisputeEvidenceUpsertArgs} args - Arguments to update or create a DisputeEvidence.
+     * @example
+     * // Update or create a DisputeEvidence
+     * const disputeEvidence = await prisma.disputeEvidence.upsert({
+     *   create: {
+     *     // ... data to create a DisputeEvidence
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DisputeEvidence we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DisputeEvidenceUpsertArgs>(args: SelectSubset<T, DisputeEvidenceUpsertArgs<ExtArgs>>): Prisma__DisputeEvidenceClient<$Result.GetResult<Prisma.$DisputeEvidencePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DisputeEvidences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceCountArgs} args - Arguments to filter DisputeEvidences to count.
+     * @example
+     * // Count the number of DisputeEvidences
+     * const count = await prisma.disputeEvidence.count({
+     *   where: {
+     *     // ... the filter for the DisputeEvidences we want to count
+     *   }
+     * })
+    **/
+    count<T extends DisputeEvidenceCountArgs>(
+      args?: Subset<T, DisputeEvidenceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DisputeEvidenceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DisputeEvidence.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DisputeEvidenceAggregateArgs>(args: Subset<T, DisputeEvidenceAggregateArgs>): Prisma.PrismaPromise<GetDisputeEvidenceAggregateType<T>>
+
+    /**
+     * Group by DisputeEvidence.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DisputeEvidenceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DisputeEvidenceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DisputeEvidenceGroupByArgs['orderBy'] }
+        : { orderBy?: DisputeEvidenceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DisputeEvidenceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDisputeEvidenceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DisputeEvidence model
+   */
+  readonly fields: DisputeEvidenceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DisputeEvidence.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DisputeEvidenceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    dispute<T extends DisputeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DisputeDefaultArgs<ExtArgs>>): Prisma__DisputeClient<$Result.GetResult<Prisma.$DisputePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DisputeEvidence model
+   */
+  interface DisputeEvidenceFieldRefs {
+    readonly id: FieldRef<"DisputeEvidence", 'String'>
+    readonly disputeId: FieldRef<"DisputeEvidence", 'String'>
+    readonly evidenceType: FieldRef<"DisputeEvidence", 'String'>
+    readonly content: FieldRef<"DisputeEvidence", 'String'>
+    readonly attachmentUrl: FieldRef<"DisputeEvidence", 'String'>
+    readonly submittedByRole: FieldRef<"DisputeEvidence", 'String'>
+    readonly submittedByName: FieldRef<"DisputeEvidence", 'String'>
+    readonly createdAt: FieldRef<"DisputeEvidence", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DisputeEvidence findUnique
+   */
+  export type DisputeEvidenceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter, which DisputeEvidence to fetch.
+     */
+    where: DisputeEvidenceWhereUniqueInput
+  }
+
+  /**
+   * DisputeEvidence findUniqueOrThrow
+   */
+  export type DisputeEvidenceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter, which DisputeEvidence to fetch.
+     */
+    where: DisputeEvidenceWhereUniqueInput
+  }
+
+  /**
+   * DisputeEvidence findFirst
+   */
+  export type DisputeEvidenceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter, which DisputeEvidence to fetch.
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DisputeEvidences to fetch.
+     */
+    orderBy?: DisputeEvidenceOrderByWithRelationInput | DisputeEvidenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DisputeEvidences.
+     */
+    cursor?: DisputeEvidenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DisputeEvidences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DisputeEvidences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DisputeEvidences.
+     */
+    distinct?: DisputeEvidenceScalarFieldEnum | DisputeEvidenceScalarFieldEnum[]
+  }
+
+  /**
+   * DisputeEvidence findFirstOrThrow
+   */
+  export type DisputeEvidenceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter, which DisputeEvidence to fetch.
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DisputeEvidences to fetch.
+     */
+    orderBy?: DisputeEvidenceOrderByWithRelationInput | DisputeEvidenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DisputeEvidences.
+     */
+    cursor?: DisputeEvidenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DisputeEvidences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DisputeEvidences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DisputeEvidences.
+     */
+    distinct?: DisputeEvidenceScalarFieldEnum | DisputeEvidenceScalarFieldEnum[]
+  }
+
+  /**
+   * DisputeEvidence findMany
+   */
+  export type DisputeEvidenceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter, which DisputeEvidences to fetch.
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DisputeEvidences to fetch.
+     */
+    orderBy?: DisputeEvidenceOrderByWithRelationInput | DisputeEvidenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DisputeEvidences.
+     */
+    cursor?: DisputeEvidenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DisputeEvidences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DisputeEvidences.
+     */
+    skip?: number
+    distinct?: DisputeEvidenceScalarFieldEnum | DisputeEvidenceScalarFieldEnum[]
+  }
+
+  /**
+   * DisputeEvidence create
+   */
+  export type DisputeEvidenceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DisputeEvidence.
+     */
+    data: XOR<DisputeEvidenceCreateInput, DisputeEvidenceUncheckedCreateInput>
+  }
+
+  /**
+   * DisputeEvidence createMany
+   */
+  export type DisputeEvidenceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DisputeEvidences.
+     */
+    data: DisputeEvidenceCreateManyInput | DisputeEvidenceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DisputeEvidence createManyAndReturn
+   */
+  export type DisputeEvidenceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * The data used to create many DisputeEvidences.
+     */
+    data: DisputeEvidenceCreateManyInput | DisputeEvidenceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DisputeEvidence update
+   */
+  export type DisputeEvidenceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DisputeEvidence.
+     */
+    data: XOR<DisputeEvidenceUpdateInput, DisputeEvidenceUncheckedUpdateInput>
+    /**
+     * Choose, which DisputeEvidence to update.
+     */
+    where: DisputeEvidenceWhereUniqueInput
+  }
+
+  /**
+   * DisputeEvidence updateMany
+   */
+  export type DisputeEvidenceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DisputeEvidences.
+     */
+    data: XOR<DisputeEvidenceUpdateManyMutationInput, DisputeEvidenceUncheckedUpdateManyInput>
+    /**
+     * Filter which DisputeEvidences to update
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * Limit how many DisputeEvidences to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DisputeEvidence updateManyAndReturn
+   */
+  export type DisputeEvidenceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * The data used to update DisputeEvidences.
+     */
+    data: XOR<DisputeEvidenceUpdateManyMutationInput, DisputeEvidenceUncheckedUpdateManyInput>
+    /**
+     * Filter which DisputeEvidences to update
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * Limit how many DisputeEvidences to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DisputeEvidence upsert
+   */
+  export type DisputeEvidenceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DisputeEvidence to update in case it exists.
+     */
+    where: DisputeEvidenceWhereUniqueInput
+    /**
+     * In case the DisputeEvidence found by the `where` argument doesn't exist, create a new DisputeEvidence with this data.
+     */
+    create: XOR<DisputeEvidenceCreateInput, DisputeEvidenceUncheckedCreateInput>
+    /**
+     * In case the DisputeEvidence was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DisputeEvidenceUpdateInput, DisputeEvidenceUncheckedUpdateInput>
+  }
+
+  /**
+   * DisputeEvidence delete
+   */
+  export type DisputeEvidenceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
+    /**
+     * Filter which DisputeEvidence to delete.
+     */
+    where: DisputeEvidenceWhereUniqueInput
+  }
+
+  /**
+   * DisputeEvidence deleteMany
+   */
+  export type DisputeEvidenceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DisputeEvidences to delete
+     */
+    where?: DisputeEvidenceWhereInput
+    /**
+     * Limit how many DisputeEvidences to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DisputeEvidence without action
+   */
+  export type DisputeEvidenceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DisputeEvidence
+     */
+    select?: DisputeEvidenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DisputeEvidence
+     */
+    omit?: DisputeEvidenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DisputeEvidenceInclude<ExtArgs> | null
   }
 
 
@@ -31214,13 +32503,30 @@ export namespace Prisma {
     category: 'category',
     reason: 'reason',
     status: 'status',
+    previousOrderStatus: 'previousOrderStatus',
     resolution: 'resolution',
+    resolutionDecision: 'resolutionDecision',
+    resolutionNote: 'resolutionNote',
     resolvedAt: 'resolvedAt',
     resolvedBy: 'resolvedBy',
     createdAt: 'createdAt'
   };
 
   export type DisputeScalarFieldEnum = (typeof DisputeScalarFieldEnum)[keyof typeof DisputeScalarFieldEnum]
+
+
+  export const DisputeEvidenceScalarFieldEnum: {
+    id: 'id',
+    disputeId: 'disputeId',
+    evidenceType: 'evidenceType',
+    content: 'content',
+    attachmentUrl: 'attachmentUrl',
+    submittedByRole: 'submittedByRole',
+    submittedByName: 'submittedByName',
+    createdAt: 'createdAt'
+  };
+
+  export type DisputeEvidenceScalarFieldEnum = (typeof DisputeEvidenceScalarFieldEnum)[keyof typeof DisputeEvidenceScalarFieldEnum]
 
 
   export const SmsLogScalarFieldEnum: {
@@ -32865,11 +34171,15 @@ export namespace Prisma {
     category?: StringFilter<"Dispute"> | string
     reason?: StringFilter<"Dispute"> | string
     status?: EnumDisputeStatusFilter<"Dispute"> | $Enums.DisputeStatus
+    previousOrderStatus?: StringNullableFilter<"Dispute"> | string | null
     resolution?: StringNullableFilter<"Dispute"> | string | null
+    resolutionDecision?: StringNullableFilter<"Dispute"> | string | null
+    resolutionNote?: StringNullableFilter<"Dispute"> | string | null
     resolvedAt?: DateTimeNullableFilter<"Dispute"> | Date | string | null
     resolvedBy?: StringNullableFilter<"Dispute"> | string | null
     createdAt?: DateTimeFilter<"Dispute"> | Date | string
     order?: XOR<OrderScalarRelationFilter, OrderWhereInput>
+    evidence?: DisputeEvidenceListRelationFilter
   }
 
   export type DisputeOrderByWithRelationInput = {
@@ -32881,11 +34191,15 @@ export namespace Prisma {
     category?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    previousOrderStatus?: SortOrderInput | SortOrder
     resolution?: SortOrderInput | SortOrder
+    resolutionDecision?: SortOrderInput | SortOrder
+    resolutionNote?: SortOrderInput | SortOrder
     resolvedAt?: SortOrderInput | SortOrder
     resolvedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     order?: OrderOrderByWithRelationInput
+    evidence?: DisputeEvidenceOrderByRelationAggregateInput
   }
 
   export type DisputeWhereUniqueInput = Prisma.AtLeast<{
@@ -32900,11 +34214,15 @@ export namespace Prisma {
     category?: StringFilter<"Dispute"> | string
     reason?: StringFilter<"Dispute"> | string
     status?: EnumDisputeStatusFilter<"Dispute"> | $Enums.DisputeStatus
+    previousOrderStatus?: StringNullableFilter<"Dispute"> | string | null
     resolution?: StringNullableFilter<"Dispute"> | string | null
+    resolutionDecision?: StringNullableFilter<"Dispute"> | string | null
+    resolutionNote?: StringNullableFilter<"Dispute"> | string | null
     resolvedAt?: DateTimeNullableFilter<"Dispute"> | Date | string | null
     resolvedBy?: StringNullableFilter<"Dispute"> | string | null
     createdAt?: DateTimeFilter<"Dispute"> | Date | string
     order?: XOR<OrderScalarRelationFilter, OrderWhereInput>
+    evidence?: DisputeEvidenceListRelationFilter
   }, "id" | "disputeNumber">
 
   export type DisputeOrderByWithAggregationInput = {
@@ -32916,7 +34234,10 @@ export namespace Prisma {
     category?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    previousOrderStatus?: SortOrderInput | SortOrder
     resolution?: SortOrderInput | SortOrder
+    resolutionDecision?: SortOrderInput | SortOrder
+    resolutionNote?: SortOrderInput | SortOrder
     resolvedAt?: SortOrderInput | SortOrder
     resolvedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -32937,10 +34258,83 @@ export namespace Prisma {
     category?: StringWithAggregatesFilter<"Dispute"> | string
     reason?: StringWithAggregatesFilter<"Dispute"> | string
     status?: EnumDisputeStatusWithAggregatesFilter<"Dispute"> | $Enums.DisputeStatus
+    previousOrderStatus?: StringNullableWithAggregatesFilter<"Dispute"> | string | null
     resolution?: StringNullableWithAggregatesFilter<"Dispute"> | string | null
+    resolutionDecision?: StringNullableWithAggregatesFilter<"Dispute"> | string | null
+    resolutionNote?: StringNullableWithAggregatesFilter<"Dispute"> | string | null
     resolvedAt?: DateTimeNullableWithAggregatesFilter<"Dispute"> | Date | string | null
     resolvedBy?: StringNullableWithAggregatesFilter<"Dispute"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Dispute"> | Date | string
+  }
+
+  export type DisputeEvidenceWhereInput = {
+    AND?: DisputeEvidenceWhereInput | DisputeEvidenceWhereInput[]
+    OR?: DisputeEvidenceWhereInput[]
+    NOT?: DisputeEvidenceWhereInput | DisputeEvidenceWhereInput[]
+    id?: StringFilter<"DisputeEvidence"> | string
+    disputeId?: StringFilter<"DisputeEvidence"> | string
+    evidenceType?: StringFilter<"DisputeEvidence"> | string
+    content?: StringFilter<"DisputeEvidence"> | string
+    attachmentUrl?: StringNullableFilter<"DisputeEvidence"> | string | null
+    submittedByRole?: StringFilter<"DisputeEvidence"> | string
+    submittedByName?: StringFilter<"DisputeEvidence"> | string
+    createdAt?: DateTimeFilter<"DisputeEvidence"> | Date | string
+    dispute?: XOR<DisputeScalarRelationFilter, DisputeWhereInput>
+  }
+
+  export type DisputeEvidenceOrderByWithRelationInput = {
+    id?: SortOrder
+    disputeId?: SortOrder
+    evidenceType?: SortOrder
+    content?: SortOrder
+    attachmentUrl?: SortOrderInput | SortOrder
+    submittedByRole?: SortOrder
+    submittedByName?: SortOrder
+    createdAt?: SortOrder
+    dispute?: DisputeOrderByWithRelationInput
+  }
+
+  export type DisputeEvidenceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DisputeEvidenceWhereInput | DisputeEvidenceWhereInput[]
+    OR?: DisputeEvidenceWhereInput[]
+    NOT?: DisputeEvidenceWhereInput | DisputeEvidenceWhereInput[]
+    disputeId?: StringFilter<"DisputeEvidence"> | string
+    evidenceType?: StringFilter<"DisputeEvidence"> | string
+    content?: StringFilter<"DisputeEvidence"> | string
+    attachmentUrl?: StringNullableFilter<"DisputeEvidence"> | string | null
+    submittedByRole?: StringFilter<"DisputeEvidence"> | string
+    submittedByName?: StringFilter<"DisputeEvidence"> | string
+    createdAt?: DateTimeFilter<"DisputeEvidence"> | Date | string
+    dispute?: XOR<DisputeScalarRelationFilter, DisputeWhereInput>
+  }, "id">
+
+  export type DisputeEvidenceOrderByWithAggregationInput = {
+    id?: SortOrder
+    disputeId?: SortOrder
+    evidenceType?: SortOrder
+    content?: SortOrder
+    attachmentUrl?: SortOrderInput | SortOrder
+    submittedByRole?: SortOrder
+    submittedByName?: SortOrder
+    createdAt?: SortOrder
+    _count?: DisputeEvidenceCountOrderByAggregateInput
+    _max?: DisputeEvidenceMaxOrderByAggregateInput
+    _min?: DisputeEvidenceMinOrderByAggregateInput
+  }
+
+  export type DisputeEvidenceScalarWhereWithAggregatesInput = {
+    AND?: DisputeEvidenceScalarWhereWithAggregatesInput | DisputeEvidenceScalarWhereWithAggregatesInput[]
+    OR?: DisputeEvidenceScalarWhereWithAggregatesInput[]
+    NOT?: DisputeEvidenceScalarWhereWithAggregatesInput | DisputeEvidenceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    disputeId?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    evidenceType?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    content?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    attachmentUrl?: StringNullableWithAggregatesFilter<"DisputeEvidence"> | string | null
+    submittedByRole?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    submittedByName?: StringWithAggregatesFilter<"DisputeEvidence"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"DisputeEvidence"> | Date | string
   }
 
   export type SmsLogWhereInput = {
@@ -35290,11 +36684,15 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
     order: OrderCreateNestedOneWithoutDisputesInput
+    evidence?: DisputeEvidenceCreateNestedManyWithoutDisputeInput
   }
 
   export type DisputeUncheckedCreateInput = {
@@ -35306,10 +36704,14 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
+    evidence?: DisputeEvidenceUncheckedCreateNestedManyWithoutDisputeInput
   }
 
   export type DisputeUpdateInput = {
@@ -35320,11 +36722,15 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     order?: OrderUpdateOneRequiredWithoutDisputesNestedInput
+    evidence?: DisputeEvidenceUpdateManyWithoutDisputeNestedInput
   }
 
   export type DisputeUncheckedUpdateInput = {
@@ -35336,10 +36742,14 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    evidence?: DisputeEvidenceUncheckedUpdateManyWithoutDisputeNestedInput
   }
 
   export type DisputeCreateManyInput = {
@@ -35351,7 +36761,10 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
@@ -35365,7 +36778,10 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35380,9 +36796,88 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceCreateInput = {
+    id?: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+    dispute: DisputeCreateNestedOneWithoutEvidenceInput
+  }
+
+  export type DisputeEvidenceUncheckedCreateInput = {
+    id?: string
+    disputeId: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+  }
+
+  export type DisputeEvidenceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dispute?: DisputeUpdateOneRequiredWithoutEvidenceNestedInput
+  }
+
+  export type DisputeEvidenceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    disputeId?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceCreateManyInput = {
+    id?: string
+    disputeId: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+  }
+
+  export type DisputeEvidenceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    disputeId?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -37571,6 +39066,16 @@ export namespace Prisma {
     not?: NestedEnumDisputeStatusFilter<$PrismaModel> | $Enums.DisputeStatus
   }
 
+  export type DisputeEvidenceListRelationFilter = {
+    every?: DisputeEvidenceWhereInput
+    some?: DisputeEvidenceWhereInput
+    none?: DisputeEvidenceWhereInput
+  }
+
+  export type DisputeEvidenceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type DisputeCountOrderByAggregateInput = {
     id?: SortOrder
     disputeNumber?: SortOrder
@@ -37580,7 +39085,10 @@ export namespace Prisma {
     category?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    previousOrderStatus?: SortOrder
     resolution?: SortOrder
+    resolutionDecision?: SortOrder
+    resolutionNote?: SortOrder
     resolvedAt?: SortOrder
     resolvedBy?: SortOrder
     createdAt?: SortOrder
@@ -37595,7 +39103,10 @@ export namespace Prisma {
     category?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    previousOrderStatus?: SortOrder
     resolution?: SortOrder
+    resolutionDecision?: SortOrder
+    resolutionNote?: SortOrder
     resolvedAt?: SortOrder
     resolvedBy?: SortOrder
     createdAt?: SortOrder
@@ -37610,7 +39121,10 @@ export namespace Prisma {
     category?: SortOrder
     reason?: SortOrder
     status?: SortOrder
+    previousOrderStatus?: SortOrder
     resolution?: SortOrder
+    resolutionDecision?: SortOrder
+    resolutionNote?: SortOrder
     resolvedAt?: SortOrder
     resolvedBy?: SortOrder
     createdAt?: SortOrder
@@ -37624,6 +39138,44 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumDisputeStatusFilter<$PrismaModel>
     _max?: NestedEnumDisputeStatusFilter<$PrismaModel>
+  }
+
+  export type DisputeScalarRelationFilter = {
+    is?: DisputeWhereInput
+    isNot?: DisputeWhereInput
+  }
+
+  export type DisputeEvidenceCountOrderByAggregateInput = {
+    id?: SortOrder
+    disputeId?: SortOrder
+    evidenceType?: SortOrder
+    content?: SortOrder
+    attachmentUrl?: SortOrder
+    submittedByRole?: SortOrder
+    submittedByName?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DisputeEvidenceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    disputeId?: SortOrder
+    evidenceType?: SortOrder
+    content?: SortOrder
+    attachmentUrl?: SortOrder
+    submittedByRole?: SortOrder
+    submittedByName?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DisputeEvidenceMinOrderByAggregateInput = {
+    id?: SortOrder
+    disputeId?: SortOrder
+    evidenceType?: SortOrder
+    content?: SortOrder
+    attachmentUrl?: SortOrder
+    submittedByRole?: SortOrder
+    submittedByName?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type BoolNullableFilter<$PrismaModel = never> = {
@@ -39448,6 +41000,20 @@ export namespace Prisma {
     connect?: OrderWhereUniqueInput
   }
 
+  export type DisputeEvidenceCreateNestedManyWithoutDisputeInput = {
+    create?: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput> | DisputeEvidenceCreateWithoutDisputeInput[] | DisputeEvidenceUncheckedCreateWithoutDisputeInput[]
+    connectOrCreate?: DisputeEvidenceCreateOrConnectWithoutDisputeInput | DisputeEvidenceCreateOrConnectWithoutDisputeInput[]
+    createMany?: DisputeEvidenceCreateManyDisputeInputEnvelope
+    connect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+  }
+
+  export type DisputeEvidenceUncheckedCreateNestedManyWithoutDisputeInput = {
+    create?: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput> | DisputeEvidenceCreateWithoutDisputeInput[] | DisputeEvidenceUncheckedCreateWithoutDisputeInput[]
+    connectOrCreate?: DisputeEvidenceCreateOrConnectWithoutDisputeInput | DisputeEvidenceCreateOrConnectWithoutDisputeInput[]
+    createMany?: DisputeEvidenceCreateManyDisputeInputEnvelope
+    connect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+  }
+
   export type EnumDisputeStatusFieldUpdateOperationsInput = {
     set?: $Enums.DisputeStatus
   }
@@ -39458,6 +41024,48 @@ export namespace Prisma {
     upsert?: OrderUpsertWithoutDisputesInput
     connect?: OrderWhereUniqueInput
     update?: XOR<XOR<OrderUpdateToOneWithWhereWithoutDisputesInput, OrderUpdateWithoutDisputesInput>, OrderUncheckedUpdateWithoutDisputesInput>
+  }
+
+  export type DisputeEvidenceUpdateManyWithoutDisputeNestedInput = {
+    create?: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput> | DisputeEvidenceCreateWithoutDisputeInput[] | DisputeEvidenceUncheckedCreateWithoutDisputeInput[]
+    connectOrCreate?: DisputeEvidenceCreateOrConnectWithoutDisputeInput | DisputeEvidenceCreateOrConnectWithoutDisputeInput[]
+    upsert?: DisputeEvidenceUpsertWithWhereUniqueWithoutDisputeInput | DisputeEvidenceUpsertWithWhereUniqueWithoutDisputeInput[]
+    createMany?: DisputeEvidenceCreateManyDisputeInputEnvelope
+    set?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    disconnect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    delete?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    connect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    update?: DisputeEvidenceUpdateWithWhereUniqueWithoutDisputeInput | DisputeEvidenceUpdateWithWhereUniqueWithoutDisputeInput[]
+    updateMany?: DisputeEvidenceUpdateManyWithWhereWithoutDisputeInput | DisputeEvidenceUpdateManyWithWhereWithoutDisputeInput[]
+    deleteMany?: DisputeEvidenceScalarWhereInput | DisputeEvidenceScalarWhereInput[]
+  }
+
+  export type DisputeEvidenceUncheckedUpdateManyWithoutDisputeNestedInput = {
+    create?: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput> | DisputeEvidenceCreateWithoutDisputeInput[] | DisputeEvidenceUncheckedCreateWithoutDisputeInput[]
+    connectOrCreate?: DisputeEvidenceCreateOrConnectWithoutDisputeInput | DisputeEvidenceCreateOrConnectWithoutDisputeInput[]
+    upsert?: DisputeEvidenceUpsertWithWhereUniqueWithoutDisputeInput | DisputeEvidenceUpsertWithWhereUniqueWithoutDisputeInput[]
+    createMany?: DisputeEvidenceCreateManyDisputeInputEnvelope
+    set?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    disconnect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    delete?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    connect?: DisputeEvidenceWhereUniqueInput | DisputeEvidenceWhereUniqueInput[]
+    update?: DisputeEvidenceUpdateWithWhereUniqueWithoutDisputeInput | DisputeEvidenceUpdateWithWhereUniqueWithoutDisputeInput[]
+    updateMany?: DisputeEvidenceUpdateManyWithWhereWithoutDisputeInput | DisputeEvidenceUpdateManyWithWhereWithoutDisputeInput[]
+    deleteMany?: DisputeEvidenceScalarWhereInput | DisputeEvidenceScalarWhereInput[]
+  }
+
+  export type DisputeCreateNestedOneWithoutEvidenceInput = {
+    create?: XOR<DisputeCreateWithoutEvidenceInput, DisputeUncheckedCreateWithoutEvidenceInput>
+    connectOrCreate?: DisputeCreateOrConnectWithoutEvidenceInput
+    connect?: DisputeWhereUniqueInput
+  }
+
+  export type DisputeUpdateOneRequiredWithoutEvidenceNestedInput = {
+    create?: XOR<DisputeCreateWithoutEvidenceInput, DisputeUncheckedCreateWithoutEvidenceInput>
+    connectOrCreate?: DisputeCreateOrConnectWithoutEvidenceInput
+    upsert?: DisputeUpsertWithoutEvidenceInput
+    connect?: DisputeWhereUniqueInput
+    update?: XOR<XOR<DisputeUpdateToOneWithWhereWithoutEvidenceInput, DisputeUpdateWithoutEvidenceInput>, DisputeUncheckedUpdateWithoutEvidenceInput>
   }
 
   export type NullableBoolFieldUpdateOperationsInput = {
@@ -42019,10 +43627,14 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
+    evidence?: DisputeEvidenceCreateNestedManyWithoutDisputeInput
   }
 
   export type DisputeUncheckedCreateWithoutOrderInput = {
@@ -42033,10 +43645,14 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
+    evidence?: DisputeEvidenceUncheckedCreateNestedManyWithoutDisputeInput
   }
 
   export type DisputeCreateOrConnectWithoutOrderInput = {
@@ -42330,7 +43946,10 @@ export namespace Prisma {
     category?: StringFilter<"Dispute"> | string
     reason?: StringFilter<"Dispute"> | string
     status?: EnumDisputeStatusFilter<"Dispute"> | $Enums.DisputeStatus
+    previousOrderStatus?: StringNullableFilter<"Dispute"> | string | null
     resolution?: StringNullableFilter<"Dispute"> | string | null
+    resolutionDecision?: StringNullableFilter<"Dispute"> | string | null
+    resolutionNote?: StringNullableFilter<"Dispute"> | string | null
     resolvedAt?: DateTimeNullableFilter<"Dispute"> | Date | string | null
     resolvedBy?: StringNullableFilter<"Dispute"> | string | null
     createdAt?: DateTimeFilter<"Dispute"> | Date | string
@@ -43463,6 +45082,36 @@ export namespace Prisma {
     create: XOR<OrderCreateWithoutDisputesInput, OrderUncheckedCreateWithoutDisputesInput>
   }
 
+  export type DisputeEvidenceCreateWithoutDisputeInput = {
+    id?: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+  }
+
+  export type DisputeEvidenceUncheckedCreateWithoutDisputeInput = {
+    id?: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+  }
+
+  export type DisputeEvidenceCreateOrConnectWithoutDisputeInput = {
+    where: DisputeEvidenceWhereUniqueInput
+    create: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput>
+  }
+
+  export type DisputeEvidenceCreateManyDisputeInputEnvelope = {
+    data: DisputeEvidenceCreateManyDisputeInput | DisputeEvidenceCreateManyDisputeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrderUpsertWithoutDisputesInput = {
     update: XOR<OrderUpdateWithoutDisputesInput, OrderUncheckedUpdateWithoutDisputesInput>
     create: XOR<OrderCreateWithoutDisputesInput, OrderUncheckedCreateWithoutDisputesInput>
@@ -43548,6 +45197,124 @@ export namespace Prisma {
     paymentReceipts?: PaymentReceiptUncheckedUpdateManyWithoutOrderNestedInput
     commissionEscrow?: CommissionEscrowUncheckedUpdateOneWithoutOrderNestedInput
     platformFeeLedger?: PlatformFeeLedgerUncheckedUpdateOneWithoutOrderNestedInput
+  }
+
+  export type DisputeEvidenceUpsertWithWhereUniqueWithoutDisputeInput = {
+    where: DisputeEvidenceWhereUniqueInput
+    update: XOR<DisputeEvidenceUpdateWithoutDisputeInput, DisputeEvidenceUncheckedUpdateWithoutDisputeInput>
+    create: XOR<DisputeEvidenceCreateWithoutDisputeInput, DisputeEvidenceUncheckedCreateWithoutDisputeInput>
+  }
+
+  export type DisputeEvidenceUpdateWithWhereUniqueWithoutDisputeInput = {
+    where: DisputeEvidenceWhereUniqueInput
+    data: XOR<DisputeEvidenceUpdateWithoutDisputeInput, DisputeEvidenceUncheckedUpdateWithoutDisputeInput>
+  }
+
+  export type DisputeEvidenceUpdateManyWithWhereWithoutDisputeInput = {
+    where: DisputeEvidenceScalarWhereInput
+    data: XOR<DisputeEvidenceUpdateManyMutationInput, DisputeEvidenceUncheckedUpdateManyWithoutDisputeInput>
+  }
+
+  export type DisputeEvidenceScalarWhereInput = {
+    AND?: DisputeEvidenceScalarWhereInput | DisputeEvidenceScalarWhereInput[]
+    OR?: DisputeEvidenceScalarWhereInput[]
+    NOT?: DisputeEvidenceScalarWhereInput | DisputeEvidenceScalarWhereInput[]
+    id?: StringFilter<"DisputeEvidence"> | string
+    disputeId?: StringFilter<"DisputeEvidence"> | string
+    evidenceType?: StringFilter<"DisputeEvidence"> | string
+    content?: StringFilter<"DisputeEvidence"> | string
+    attachmentUrl?: StringNullableFilter<"DisputeEvidence"> | string | null
+    submittedByRole?: StringFilter<"DisputeEvidence"> | string
+    submittedByName?: StringFilter<"DisputeEvidence"> | string
+    createdAt?: DateTimeFilter<"DisputeEvidence"> | Date | string
+  }
+
+  export type DisputeCreateWithoutEvidenceInput = {
+    id?: string
+    disputeNumber: string
+    raisedByRole: string
+    raisedByName: string
+    category: string
+    reason: string
+    status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
+    resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
+    resolvedAt?: Date | string | null
+    resolvedBy?: string | null
+    createdAt?: Date | string
+    order: OrderCreateNestedOneWithoutDisputesInput
+  }
+
+  export type DisputeUncheckedCreateWithoutEvidenceInput = {
+    id?: string
+    disputeNumber: string
+    orderId: string
+    raisedByRole: string
+    raisedByName: string
+    category: string
+    reason: string
+    status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
+    resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
+    resolvedAt?: Date | string | null
+    resolvedBy?: string | null
+    createdAt?: Date | string
+  }
+
+  export type DisputeCreateOrConnectWithoutEvidenceInput = {
+    where: DisputeWhereUniqueInput
+    create: XOR<DisputeCreateWithoutEvidenceInput, DisputeUncheckedCreateWithoutEvidenceInput>
+  }
+
+  export type DisputeUpsertWithoutEvidenceInput = {
+    update: XOR<DisputeUpdateWithoutEvidenceInput, DisputeUncheckedUpdateWithoutEvidenceInput>
+    create: XOR<DisputeCreateWithoutEvidenceInput, DisputeUncheckedCreateWithoutEvidenceInput>
+    where?: DisputeWhereInput
+  }
+
+  export type DisputeUpdateToOneWithWhereWithoutEvidenceInput = {
+    where?: DisputeWhereInput
+    data: XOR<DisputeUpdateWithoutEvidenceInput, DisputeUncheckedUpdateWithoutEvidenceInput>
+  }
+
+  export type DisputeUpdateWithoutEvidenceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    disputeNumber?: StringFieldUpdateOperationsInput | string
+    raisedByRole?: StringFieldUpdateOperationsInput | string
+    raisedByName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    order?: OrderUpdateOneRequiredWithoutDisputesNestedInput
+  }
+
+  export type DisputeUncheckedUpdateWithoutEvidenceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    disputeNumber?: StringFieldUpdateOperationsInput | string
+    orderId?: StringFieldUpdateOperationsInput | string
+    raisedByRole?: StringFieldUpdateOperationsInput | string
+    raisedByName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BusinessCreateWithoutAuditLogsInput = {
@@ -45954,7 +47721,10 @@ export namespace Prisma {
     category: string
     reason: string
     status?: $Enums.DisputeStatus
+    previousOrderStatus?: string | null
     resolution?: string | null
+    resolutionDecision?: string | null
+    resolutionNote?: string | null
     resolvedAt?: Date | string | null
     resolvedBy?: string | null
     createdAt?: Date | string
@@ -46040,10 +47810,14 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    evidence?: DisputeEvidenceUpdateManyWithoutDisputeNestedInput
   }
 
   export type DisputeUncheckedUpdateWithoutOrderInput = {
@@ -46054,10 +47828,14 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    evidence?: DisputeEvidenceUncheckedUpdateManyWithoutDisputeNestedInput
   }
 
   export type DisputeUncheckedUpdateManyWithoutOrderInput = {
@@ -46068,7 +47846,10 @@ export namespace Prisma {
     category?: StringFieldUpdateOperationsInput | string
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumDisputeStatusFieldUpdateOperationsInput | $Enums.DisputeStatus
+    previousOrderStatus?: NullableStringFieldUpdateOperationsInput | string | null
     resolution?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    resolutionNote?: NullableStringFieldUpdateOperationsInput | string | null
     resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resolvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46120,6 +47901,46 @@ export namespace Prisma {
     settledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceCreateManyDisputeInput = {
+    id?: string
+    evidenceType: string
+    content: string
+    attachmentUrl?: string | null
+    submittedByRole: string
+    submittedByName: string
+    createdAt?: Date | string
+  }
+
+  export type DisputeEvidenceUpdateWithoutDisputeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceUncheckedUpdateWithoutDisputeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DisputeEvidenceUncheckedUpdateManyWithoutDisputeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    evidenceType?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    attachmentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    submittedByRole?: StringFieldUpdateOperationsInput | string
+    submittedByName?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WalletTransactionCreateManyWalletInput = {

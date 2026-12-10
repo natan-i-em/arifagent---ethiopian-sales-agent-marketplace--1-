@@ -477,6 +477,20 @@ export const disputesApi = {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
+  updateStatus: async (id: string, status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE') =>
+    apiRequest<{ success: boolean; dispute: Dispute }>(`/disputes/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  addEvidence: async (id: string, data: {
+    evidenceType: Dispute['evidence'][number]['evidenceType'];
+    content: string;
+    attachmentUrl?: string;
+  }) =>
+    apiRequest<{ success: boolean; evidence: Dispute['evidence'][number] }>(`/disputes/${id}/evidence`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
 };
 
 export const waitlistApi = {

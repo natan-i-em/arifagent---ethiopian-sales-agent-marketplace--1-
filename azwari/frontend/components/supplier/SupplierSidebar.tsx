@@ -18,11 +18,12 @@ import {
   Store,
   Layers,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  MessageSquareText
 } from 'lucide-react';
 import { Business, Order, Product } from '../../types';
 
-export type SupplierTab = 'overview' | 'products' | 'orders' | 'settlement' | 'accounts' | 'settings';
+export type SupplierTab = 'overview' | 'products' | 'orders' | 'settlement' | 'accounts' | 'disputes' | 'settings';
 
 interface SupplierSidebarProps {
   currentSupplier: Business;
@@ -87,6 +88,11 @@ export const SupplierSidebar: React.FC<SupplierSidebarProps> = ({
       icon: CreditCard,
       badge: currentSupplier.paymentAccounts?.length || 0,
       badgeColor: 'bg-slate-200 text-slate-800',
+    },
+    {
+      id: 'disputes',
+      label: 'Disputes',
+      icon: MessageSquareText,
     },
     {
       id: 'settings',

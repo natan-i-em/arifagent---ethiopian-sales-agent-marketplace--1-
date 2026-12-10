@@ -10,6 +10,7 @@ import { ProductImage } from '../common/ProductImage';
 import { ProductDetailsModal } from '../common/ProductDetailsModal';
 import { Product } from '../../types';
 import { SalespersonPayoutManager } from './SalespersonPayoutManager';
+import { DisputeEvidencePanel } from '../common/DisputeEvidencePanel';
 import { 
   Plus, 
   ShoppingBag, 
@@ -41,6 +42,7 @@ export const SalespersonView: React.FC = () => {
     orders, 
     products, 
     commissionLedger, 
+    disputes,
     enrollSalesperson,
     setActiveRole, 
     setSelectedCustomerToken,
@@ -98,6 +100,8 @@ export const SalespersonView: React.FC = () => {
   const [disputeReason, setDisputeReason] = useState('');
   const [disputeCategory, setDisputeCategory] = useState<'commission_discrepancy' | 'delayed_delivery' | 'supplier_unresponsive'>('commission_discrepancy');
   const [disputeSuccess, setDisputeSuccess] = useState(false);
+  const [disputeError, setDisputeError] = useState('');
+  const [submittingDispute, setSubmittingDispute] = useState(false);
 
   // Current Sales Agent Profile Resolution - strict user-scoped resolution only
   const targetAgentId = currentUser?.salespersonId || selectedSalespersonId;
@@ -221,13 +225,21 @@ export const SalespersonView: React.FC = () => {
     setCurrentView('track_order');
   };
 
-  const handleRaiseDispute = (e: React.FormEvent) => {
+  const handleRaiseDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!disputeOrderId || !disputeReason) return;
-    createDispute(disputeOrderId, disputeCategory, disputeReason, 'salesperson', currentAgent.fullName);
-    setDisputeSuccess(true);
-    setDisputeReason('');
-    setTimeout(() => setDisputeSuccess(false), 3000);
+    setDisputeError('');
+    setSubmittingDispute(true);
+    try {
+      await createDispute(disputeOrderId, disputeCategory, disputeReason, 'salesperson', currentAgent.fullName);
+      setDisputeSuccess(true);
+      setDisputeReason('');
+      setTimeout(() => setDisputeSuccess(false), 3000);
+    } catch (error) {
+      setDisputeError(error instanceof Error ? error.message : 'Unable to submit the dispute. Please try again.');
+    } finally {
+      setSubmittingDispute(false);
+    }
   };
 
   const statusColors: Record<string, string> = {
@@ -885,6 +897,7 @@ export const SalespersonView: React.FC = () => {
                   Dispute ticket submitted successfully. Platform compliance will review within 24 hours.
                 </div>
               )}
+              {disputeError && <p role="alert" className="text-xs text-rose-700">{disputeError}</p>}
 
               <form onSubmit={handleRaiseDispute} className="space-y-3">
                 <div>
@@ -937,11 +950,47 @@ export const SalespersonView: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors shadow-2xs"
+                  disabled={submittingDispute}
+                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors shadow-2xs disabled:opacity-50"
                 >
-                  Submit Dispute to Platform Admin
+                  {submittingDispute ? 'Submitting…' : 'Submit Dispute to Platform Admin'}
                 </button>
               </form>
+
+              <div className="pt-5 border-t border-slate-200 space-y-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">My dispute cases</h3>
+                  <p className="text-xs text-slate-500">Track case status and add supporting evidence or receipts.</p>
+                </div>
+                {disputes.filter((dispute) => agentOrders.some((order) => order.id === dispute.orderId)).length === 0 ? (
+                  <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500">No cases have been opened for your orders.</p>
+                ) : (
+                  disputes
+                    .filter((dispute) => agentOrders.some((order) => order.id === dispute.orderId))
+                    .map((dispute) => (
+                      <article key={dispute.id} className="rounded-2xl border border-slate-200 bg-white/80 p-4 space-y-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h4 className="text-xs font-bold text-slate-900">{dispute.disputeNumber} · Order {dispute.orderNumber}</h4>
+                            <p className="text-[11px] text-slate-500 mt-1">
+                              {dispute.category.replace(/_/g, ' ')} · Opened by {dispute.raisedByName}
+                            </p>
+                          </div>
+                          <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold uppercase text-slate-700">
+                            {dispute.status.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 whitespace-pre-wrap">{dispute.reason}</p>
+                        {dispute.resolutionNote && (
+                          <p className="rounded-xl bg-slate-100 p-3 text-xs text-slate-700">
+                            Admin outcome: {dispute.resolutionDecision?.replace(/_/g, ' ')} — {dispute.resolutionNote}
+                          </p>
+                        )}
+                        <DisputeEvidencePanel dispute={dispute} />
+                      </article>
+                    ))
+                )}
+              </div>
             </div>
           )}
 

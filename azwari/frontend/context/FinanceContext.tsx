@@ -35,8 +35,17 @@ interface FinanceContextType {
     reason: string,
     raisedByRole: 'salesperson' | 'supplier' | 'customer',
     raisedByName: string
-  ) => boolean;
-  resolveDispute: (disputeId: string, decision: string, note: string) => boolean;
+  ) => Promise<boolean>;
+  resolveDispute: (disputeId: string, decision: string, note: string) => Promise<boolean>;
+  updateDisputeStatus: (disputeId: string, status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE') => Promise<boolean>;
+  submitDisputeEvidence: (
+    disputeId: string,
+    data: {
+      evidenceType: Dispute['evidence'][number]['evidenceType'];
+      content: string;
+      attachmentUrl?: string;
+    }
+  ) => Promise<boolean>;
 }
 
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
@@ -177,22 +186,60 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return true;
   };
 
-  const createDispute = (
+  const updateDisputeStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE' }) =>
+      disputesApi.updateStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['disputes'] });
+      queryClient.invalidateQueries({ queryKey: ['auditLogs'] });
+    },
+  });
+
+  const submitDisputeEvidenceMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: {
+      evidenceType: Dispute['evidence'][number]['evidenceType'];
+      content: string;
+      attachmentUrl?: string;
+    } }) => disputesApi.addEvidence(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['disputes'] });
+      queryClient.invalidateQueries({ queryKey: ['auditLogs'] });
+    },
+  });
+
+  const createDispute = async (
     orderId: string,
     category: Dispute['category'],
     reason: string,
     _raisedByRole: 'salesperson' | 'supplier' | 'customer',
     _raisedByName: string
-  ): boolean => {
-    createDisputeMutation.mutate({ orderId, category, reason });
+  ): Promise<boolean> => {
+    await createDisputeMutation.mutateAsync({ orderId, category, reason });
     return true;
   };
 
-  const resolveDispute = (disputeId: string, decision: string, note: string): boolean => {
-    resolveDisputeMutation.mutate({
+  const resolveDispute = async (disputeId: string, decision: string, note: string): Promise<boolean> => {
+    await resolveDisputeMutation.mutateAsync({
       id: disputeId,
       data: { resolutionDecision: decision, resolutionNote: note },
     });
+    return true;
+  };
+
+  const updateDisputeStatus = async (disputeId: string, status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE'): Promise<boolean> => {
+    await updateDisputeStatusMutation.mutateAsync({ id: disputeId, status });
+    return true;
+  };
+
+  const submitDisputeEvidence = async (
+    disputeId: string,
+    data: {
+      evidenceType: Dispute['evidence'][number]['evidenceType'];
+      content: string;
+      attachmentUrl?: string;
+    }
+  ): Promise<boolean> => {
+    await submitDisputeEvidenceMutation.mutateAsync({ id: disputeId, data });
     return true;
   };
 
@@ -208,6 +255,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         settlePlatformFee,
         createDispute,
         resolveDispute,
+        updateDisputeStatus,
+        submitDisputeEvidence,
       }}
     >
       {children}

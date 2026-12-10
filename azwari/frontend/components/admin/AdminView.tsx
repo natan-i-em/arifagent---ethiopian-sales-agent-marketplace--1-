@@ -6,6 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
 import { commissionsApi, analyticsApi, ordersApi, smsApi, auditLogsApi } from '../../lib/api';
 import { Order } from '../../types';
+import { DisputeEvidencePanel } from '../common/DisputeEvidencePanel';
 import { 
   ShieldCheck, 
   Building2, 
@@ -79,7 +80,8 @@ export const AdminView: React.FC = () => {
     currentUser,
     inviteWaitlistEntry,
     verifyBusiness,
-    resolveDispute
+    resolveDispute,
+    updateDisputeStatus
   } = useApp();
 
   // Active navigation tab synchronized with URL query ?tab=
@@ -124,6 +126,12 @@ export const AdminView: React.FC = () => {
   const [selectedDisputeId, setSelectedDisputeId] = useState<string | null>(null);
   const [disputeDecision, setDisputeDecision] = useState('');
   const [disputeNote, setDisputeNote] = useState('');
+  const [disputeActionError, setDisputeActionError] = useState('');
+  const [disputeActionBusy, setDisputeActionBusy] = useState(false);
+  const selectedDispute = useMemo(
+    () => disputes.find((dispute) => dispute.id === selectedDisputeId),
+    [disputes, selectedDisputeId]
+  );
   const [auditSearch, setAuditSearch] = useState('');
   const [debouncedAuditSearch, setDebouncedAuditSearch] = useState('');
   const [auditPage, setAuditPage] = useState(1);
@@ -401,13 +409,33 @@ export const AdminView: React.FC = () => {
       .slice(0, 5);
   }, [businesses, orders, products]);
 
-  const handleResolveDispute = (e: React.FormEvent) => {
+  const handleResolveDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDisputeId || !disputeDecision) return;
-    resolveDispute(selectedDisputeId, disputeDecision, disputeNote);
-    setSelectedDisputeId(null);
-    setDisputeDecision('');
-    setDisputeNote('');
+    setDisputeActionError('');
+    setDisputeActionBusy(true);
+    try {
+      await resolveDispute(selectedDisputeId, disputeDecision, disputeNote);
+      setSelectedDisputeId(null);
+      setDisputeDecision('');
+      setDisputeNote('');
+    } catch (error) {
+      setDisputeActionError(error instanceof Error ? error.message : 'Unable to record the ruling. Please try again.');
+    } finally {
+      setDisputeActionBusy(false);
+    }
+  };
+
+  const handleDisputeStatusChange = async (disputeId: string, status: 'UNDER_REVIEW' | 'AWAITING_EVIDENCE') => {
+    setDisputeActionError('');
+    setDisputeActionBusy(true);
+    try {
+      await updateDisputeStatus(disputeId, status);
+    } catch (error) {
+      setDisputeActionError(error instanceof Error ? error.message : 'Unable to update the case status. Please try again.');
+    } finally {
+      setDisputeActionBusy(false);
+    }
   };
 
   // Deliveries Tab State & Computations
@@ -2276,18 +2304,14 @@ export const AdminView: React.FC = () => {
                     disputes.map((disp) => (
                       <div
                         key={disp.id}
-                        className="p-4 glass-card-subtle rounded-2xl border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="p-4 glass-card-subtle rounded-2xl border border-slate-200/80 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
                       >
-                        <div className="space-y-1">
+                        <div className="space-y-2 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-mono font-bold text-slate-900 text-xs">
-                              Dispute #{disp.id}
+                              {disp.disputeNumber}
                             </span>
-                            <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border ${
-                              disp.status === 'resolved'
-                                ? 'bg-slate-100 text-slate-900 border-slate-300'
-                                : 'bg-rose-50 text-rose-800 border-rose-200'
-                            }`}>
+                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border bg-slate-50 text-slate-700 border-slate-200">
                               {disp.status}
                             </span>
                             <span className="text-slate-400 text-xs">·</span>
@@ -2301,25 +2325,62 @@ export const AdminView: React.FC = () => {
                           <div className="text-xs text-slate-600 bg-white/80 p-2.5 rounded-xl border border-slate-200/60 max-w-2xl">
                             "{disp.reason}"
                           </div>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                            <span>Order status: <strong>{disp.orderStatus?.replace(/_/g, ' ') || 'Unavailable'}</strong></span>
+                            <span>Order total: <strong>{disp.orderTotal === undefined ? 'Unavailable' : `ETB ${disp.orderTotal.toLocaleString()}`}</strong></span>
+                            <span>Agent commission: <strong>{disp.commissionAmount === undefined ? 'Unavailable' : `ETB ${disp.commissionAmount.toLocaleString()}`}</strong></span>
+                            <span>Escrow: <strong>{disp.commissionStatus?.replace(/_/g, ' ') || 'Unavailable'}</strong></span>
+                            <span>Evidence: <strong>{disp.evidence?.length || 0}</strong></span>
+                          </div>
                           {disp.resolutionDecision && (
                             <div className="text-xs text-slate-800 bg-slate-100 p-2.5 rounded-xl border border-slate-200 mt-2">
-                              Ruling: <strong>{disp.resolutionDecision}</strong> — {disp.resolutionNote}
+                              Ruling: <strong>{disp.resolutionDecision.replace(/_/g, ' ')}</strong> — {disp.resolutionNote}
                             </div>
                           )}
                         </div>
 
-                        {disp.status !== 'resolved' && (
-                          <button
-                            onClick={() => setSelectedDisputeId(disp.id)}
-                            className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shrink-0 shadow-2xs"
-                          >
-                            Arbitrate Case
-                          </button>
+                        {!['resolved', 'dismissed'].includes(disp.status) && (
+                          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+                            {disp.status !== 'under_review' && (
+                              <button
+                                disabled={disputeActionBusy}
+                                onClick={() => void handleDisputeStatusChange(disp.id, 'UNDER_REVIEW')}
+                                className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                              >
+                                {disp.status === 'awaiting_evidence' ? 'Resume review' : 'Start review'}
+                              </button>
+                            )}
+                            {disp.status !== 'awaiting_evidence' && (
+                              <button
+                                disabled={disputeActionBusy}
+                                onClick={() => void handleDisputeStatusChange(disp.id, 'AWAITING_EVIDENCE')}
+                                className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-amber-300 text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+                              >
+                                Request evidence
+                              </button>
+                            )}
+                            {disp.status === 'under_review' && (
+                              <button
+                                onClick={() => {
+                                  setDisputeActionError('');
+                                  setSelectedDisputeId(disp.id);
+                                }}
+                                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-2xs"
+                              >
+                                Review and rule
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     ))
                   )}
                 </div>
+                {disputeActionError && !selectedDisputeId && (
+                  <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                    {disputeActionError}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -3054,19 +3115,66 @@ export const AdminView: React.FC = () => {
 
       {/* Arbitration Modal */}
       {selectedDisputeId && (
-        <div className="fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="glass-modal w-full max-w-md rounded-3xl border border-white/90 p-6 space-y-4 shadow-2xl">
-            <h3 className="text-sm font-bold text-slate-900">
-              Issue Binding Dispute Arbitration Ruling
-            </h3>
-            <p className="text-xs text-slate-600">
-              As platform operator, your decision determines fund disbursement from the supplier commission reserve.
-            </p>
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+          <div className="glass-modal w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/90 p-5 sm:p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Review case and record ruling</h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {selectedDispute?.disputeNumber || 'Dispute'} · Order {selectedDispute?.orderNumber || 'N/A'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!disputeActionBusy) setSelectedDisputeId(null);
+                }}
+                disabled={disputeActionBusy}
+                className="text-xs text-slate-500 hover:text-slate-900 disabled:opacity-50"
+              >
+                Close
+              </button>
+            </div>
 
-            <form onSubmit={handleResolveDispute} className="space-y-3">
+            {selectedDispute && (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                  <div className="rounded-xl bg-slate-50 p-3"><span className="block text-slate-500">Order status</span><strong className="capitalize text-slate-900">{selectedDispute.orderStatus?.replace(/_/g, ' ') || 'Unavailable'}</strong></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><span className="block text-slate-500">Order total</span><strong className="text-slate-900">{selectedDispute.orderTotal === undefined ? 'Unavailable' : `ETB ${selectedDispute.orderTotal.toLocaleString()}`}</strong></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><span className="block text-slate-500">Agent commission</span><strong className="text-slate-900">{selectedDispute.commissionAmount === undefined ? 'Unavailable' : `ETB ${selectedDispute.commissionAmount.toLocaleString()}`}</strong></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><span className="block text-slate-500">Commission escrow</span><strong className="capitalize text-slate-900">{selectedDispute.commissionStatus?.replace(/_/g, ' ') || 'Unavailable'}</strong></div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3 text-xs text-slate-700">
+                  <strong>Claim:</strong> {selectedDispute.reason}
+                  <span className="block mt-1 text-[11px] text-slate-500">
+                    Raised by {selectedDispute.raisedByName} ({selectedDispute.raisedByRole}) · {selectedDispute.category.replace(/_/g, ' ')}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white/80 p-3 space-y-2">
+                  <h4 className="text-xs font-bold text-slate-800">Payment records</h4>
+                  {selectedDispute.paymentReceipts?.length ? selectedDispute.paymentReceipts.map((receipt, index) => (
+                    <div key={`${receipt.transactionReference}-${index}`} className="text-[11px] text-slate-600 border-t border-slate-100 pt-2">
+                      <span className="font-semibold">{receipt.provider}</span> · Ref {receipt.transactionReference} · ETB {receipt.amount.toLocaleString()}
+                      {receipt.verifiedAt ? <span> · Verified {new Date(receipt.verifiedAt).toLocaleString()}</span> : <span> · Not verified</span>}
+                      {receipt.rejectionReason && <span className="block text-rose-700">Rejection: {receipt.rejectionReason}</span>}
+                      {receipt.imageUrl && <a className="ml-1 underline" href={receipt.imageUrl} target="_blank" rel="noreferrer">View receipt</a>}
+                    </div>
+                  )) : <p className="text-[11px] text-slate-500">No payment receipt is recorded for this order.</p>}
+                </div>
+                <DisputeEvidencePanel dispute={selectedDispute} />
+              </>
+            )}
+
+            {disputeActionError && (
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                {disputeActionError}
+              </p>
+            )}
+
+            <form onSubmit={handleResolveDispute} className="space-y-3 border-t border-slate-200 pt-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Arbitration Decision *
+                  Administrative outcome *
                 </label>
                 <select
                   required
@@ -3074,27 +3182,40 @@ export const AdminView: React.FC = () => {
                   onChange={(e) => setDisputeDecision(e.target.value)}
                   className="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white text-slate-900"
                 >
-                  <option value="">Select binding ruling...</option>
-                  <option value="Ruling in favor of Sales Agent (Enforce Commission Settlement)">
-                    Ruling in favor of Sales Agent (Force Payout from Reserve)
-                  </option>
-                  <option value="Ruling in favor of Supplier (Order Cancelled/Fraudulent Evidence)">
-                    Ruling in favor of Supplier (Cancel Order & Release Lock)
-                  </option>
-                  <option value="Ruling in favor of Customer (Refund & Escrow Return)">
-                    Ruling in favor of Customer (Refund Instruction Issued)
-                  </option>
+                  <option value="">Select an outcome...</option>
+                  <option value="release_agent_commission">Release eligible sales-agent commission</option>
+                  <option value="cancel_order">Cancel order and release merchant commission collateral</option>
+                  <option value="refund_instruction_only">Record customer refund instruction (manual follow-up)</option>
+                  <option value="dismissed">Dismiss dispute and restore prior order status</option>
                 </select>
               </div>
 
+              {disputeDecision === 'refund_instruction_only' && (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900">
+                  No payment-provider refund integration is available. This records the instruction only; it sends no money and leaves the order disputed until the refund is handled manually.
+                </p>
+              )}
+              {disputeDecision === 'cancel_order' && (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900">
+                  This cancels the order, restores product stock and releases eligible merchant collateral. It does not automatically refund a customer payment.
+                </p>
+              )}
+              {disputeDecision === 'dismissed' && (
+                <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700">
+                  Dismissal has no payout or refund effect. New cases restore the order’s recorded pre-dispute status; older cases without that record leave the order unchanged.
+                </p>
+              )}
+
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Arbitration Justification & Note *
+                  Evidence considered and reasoning * (minimum 20 characters)
                 </label>
                 <textarea
                   required
-                  rows={3}
-                  placeholder="State the evidence considered (bank statements, call recordings, driver confirmation)..."
+                  minLength={20}
+                  maxLength={3000}
+                  rows={4}
+                  placeholder="Describe the evidence reviewed and why this outcome is appropriate..."
                   value={disputeNote}
                   onChange={(e) => setDisputeNote(e.target.value)}
                   className="w-full text-xs rounded-xl border border-slate-300 p-2.5 text-slate-900"
@@ -3104,6 +3225,7 @@ export const AdminView: React.FC = () => {
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
+                  disabled={disputeActionBusy}
                   onClick={() => setSelectedDisputeId(null)}
                   className="px-3.5 py-2 text-xs text-slate-600"
                 >
@@ -3111,9 +3233,10 @@ export const AdminView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800"
+                  disabled={disputeActionBusy || !disputeDecision || disputeNote.trim().length < 20}
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
                 >
-                  Record Binding Administrative Ruling
+                  {disputeActionBusy ? 'Saving…' : 'Record administrative ruling'}
                 </button>
               </div>
             </form>
