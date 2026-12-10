@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '../../context/AppContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
-import { commissionsApi, analyticsApi, ordersApi } from '../../lib/api';
+import { commissionsApi, analyticsApi, ordersApi, smsApi } from '../../lib/api';
 import { Order } from '../../types';
 import { 
   ShieldCheck, 
@@ -75,7 +75,6 @@ export const AdminView: React.FC = () => {
     platformFeeLedger, 
     settlementBatches, 
     disputes, 
-    smsOutbox, 
     auditLogs,
     waitlist,
     currentUser,
@@ -89,7 +88,7 @@ export const AdminView: React.FC = () => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab') as AdminTab;
-      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
+      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'disputes', 'sms', 'audit', 'finances'];
       if (validTabs.includes(tabParam)) return tabParam;
     }
     return 'analytics';
@@ -110,7 +109,7 @@ export const AdminView: React.FC = () => {
     const handleTabPop = () => {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab') as AdminTab;
-      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'waitlist', 'disputes', 'sms', 'audit', 'finances'];
+      const validTabs: AdminTab[] = ['analytics', 'funnels', 'deliveries', 'users', 'verifications', 'disputes', 'sms', 'audit', 'finances'];
       if (tabParam && validTabs.includes(tabParam)) setActiveTabState(tabParam);
     };
     window.addEventListener('popstate', handleTabPop);
@@ -127,6 +126,18 @@ export const AdminView: React.FC = () => {
   const [disputeDecision, setDisputeDecision] = useState('');
   const [disputeNote, setDisputeNote] = useState('');
   const [auditSearch, setAuditSearch] = useState('');
+  const [smsPage, setSmsPage] = useState(1);
+
+  const {
+    data: smsData,
+    isLoading: isLoadingSms,
+    error: smsError,
+  } = useQuery({
+    queryKey: ['smsOutbox', smsPage],
+    queryFn: () => smsApi.getOutbox(smsPage, 10),
+    enabled: activeTab === 'sms',
+    staleTime: 10000,
+  });
 
   // Interactive feedback toast
   const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -302,8 +313,6 @@ export const AdminView: React.FC = () => {
 
   const pendingDisputes = disputes.filter((d) => d.status === 'open' || d.status === 'under_review');
   const pendingVerifications = businesses.filter((b) => b.verificationStatus === 'pending');
-  const waitlistPending = waitlist.filter((w) => w.status === 'waitlisted');
-
   // Order Funnel & Analytics Metrics (aligned with OrderStatus domain type)
   const deliveredOrders = orders.filter((o) => o.orderStatus === 'delivered' || o.orderStatus === 'completed');
   const dispatchedOrders = orders.filter((o) => o.orderStatus === 'out_for_delivery' || o.orderStatus === 'scheduled');
@@ -623,7 +632,6 @@ export const AdminView: React.FC = () => {
           pendingVerificationsCount={pendingVerifications.length}
           pendingDisputesCount={pendingDisputes.length}
           activeDeliveriesCount={activeDeliveryOrders.length}
-          waitlistCount={waitlistPending.length}
           usersCount={unifiedUsers.length}
           ordersCount={orders.length}
           totalGMV={totalGMV}
@@ -2308,19 +2316,36 @@ export const AdminView: React.FC = () => {
 
           {/* TAB 6: SMS OUTBOX GATEWAY */}
           {activeTab === 'sms' && (
-            <div className="glass-card rounded-3xl border border-white/90 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between">
+            <section className="glass-card rounded-3xl border border-white/90 overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200/80 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
-                    Transactional SMS Dispatch Gateway Log
+                    SMS Ethiopia outbox
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Real-time delivery status for SMS routed to Ethio Telecom (09...) and Safaricom Ethiopia (07...) handsets.
+                    Recorded messages sent through the platform and SMS gateway. API-call totals are tracked from this release onward; older log entries remain available but are unclassified.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-slate-800 font-semibold bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-                  {smsOutbox.length} Dispatches Recorded
-                </span>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
+                  <div>
+                    <span className="block text-slate-500">Gateway API calls this month (UTC)</span>
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {smsData?.gatewayCallsThisMonth ?? '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-500">All-time gateway API calls</span>
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {smsData?.gatewayCallsTotal ?? '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-500">Messages recorded</span>
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {smsData?.total ?? '—'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <div className="overflow-x-auto">
@@ -2332,21 +2357,36 @@ export const AdminView: React.FC = () => {
                       <th className="py-3 px-4">Gateway Provider</th>
                       <th className="py-3 px-4">Message Body Content</th>
                       <th className="py-3 px-4">Order Ref</th>
-                      <th className="py-3 px-4">Handset Status</th>
+                      <th className="py-3 px-4">Gateway Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {smsOutbox.length === 0 ? (
+                    {isLoadingSms ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-slate-500 text-xs">
-                          No SMS dispatches recorded yet. Outgoing SMS for customer orders, payment accounts, and partner activations will appear here.
+                        <td colSpan={6} className="py-8 text-center text-slate-500">
+                          Loading SMS records…
+                        </td>
+                      </tr>
+                    ) : smsError ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 px-4 text-center text-rose-700">
+                          Could not load SMS records: {smsError instanceof Error ? smsError.message : 'Please try again.'}
+                        </td>
+                      </tr>
+                    ) : !smsData?.total ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-slate-500">
+                          No SMS dispatches have been recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      smsOutbox.map((msg) => (
+                      (smsData?.outbox ?? []).map((msg) => (
                         <tr key={msg.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
-                            {new Date(msg.sentAt).toLocaleTimeString()}
+                          <td className="py-3 px-4 font-mono text-slate-600 text-[11px] whitespace-nowrap">
+                            {new Date(msg.sentAt).toLocaleString(undefined, {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            })}
                           </td>
                           <td className="py-3 px-4 font-mono font-medium text-slate-900">
                             {msg.recipientPhone}
@@ -2354,15 +2394,19 @@ export const AdminView: React.FC = () => {
                           <td className="py-3 px-4 font-medium text-slate-700">
                             {msg.provider}
                           </td>
-                          <td className="py-3 px-4 text-slate-800 font-mono text-[11px] max-w-md truncate">
-                            "{msg.messageBody}"
+                          <td className="py-3 px-4 text-slate-800 font-mono text-[11px] min-w-[22rem] max-w-2xl whitespace-pre-wrap break-words">
+                            {msg.messageBody}
                           </td>
                           <td className="py-3 px-4 font-mono text-slate-600">
                             {msg.orderNumber || '—'}
                           </td>
                           <td className="py-3 px-4">
                             <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-                              {msg.status}
+                              {msg.gatewayCalled === null || msg.gatewayCalled === undefined
+                                ? 'Not tracked'
+                                : msg.gatewayCalled
+                                  ? msg.status
+                                  : 'Simulation'}
                             </span>
                           </td>
                         </tr>
@@ -2371,7 +2415,58 @@ export const AdminView: React.FC = () => {
                   </tbody>
                 </table>
               </div>
-            </div>
+              {smsData && smsData.totalPages > 1 && (
+                <nav
+                  aria-label="SMS outbox pages"
+                  className="flex flex-col gap-3 border-t border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="text-xs text-slate-500">
+                    Showing {(smsPage - 1) * smsData.pageSize + 1}–
+                    {Math.min(smsPage * smsData.pageSize, smsData.total)} of {smsData.total} messages
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSmsPage((page) => Math.max(1, page - 1))}
+                      disabled={smsPage === 1 || isLoadingSms}
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    {Array.from(
+                      {
+                        length: Math.min(3, smsData.totalPages),
+                      },
+                      (_, index) =>
+                        Math.max(1, Math.min(smsPage - 1, smsData.totalPages - 2)) + index,
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        aria-current={page === smsPage ? 'page' : undefined}
+                        onClick={() => setSmsPage(page)}
+                        disabled={isLoadingSms}
+                        className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums disabled:cursor-wait ${
+                          page === smsPage
+                            ? 'border-slate-900 bg-slate-900 text-white'
+                            : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setSmsPage((page) => Math.min(smsData.totalPages, page + 1))}
+                      disabled={smsPage >= smsData.totalPages || isLoadingSms}
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </section>
           )}
 
           {/* TAB 7: AUDIT LEDGER */}

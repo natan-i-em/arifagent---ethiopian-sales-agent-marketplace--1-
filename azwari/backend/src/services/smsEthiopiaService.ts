@@ -22,6 +22,7 @@ export interface SmsSendResult {
   attempts: number;
   sentAt: string;
   providerRef: string;
+  gatewayCalled: boolean;
   isSimulated?: boolean;
   error?: string;
 }
@@ -131,6 +132,7 @@ export class SmsEthiopiaService {
       attempts: 1,
       sentAt,
       providerRef,
+      gatewayCalled: Boolean(apiKey),
       isSimulated,
       error: errorMessage,
     };
@@ -146,6 +148,7 @@ export class SmsEthiopiaService {
           provider: 'SMS Ethiopia Gateway',
           providerRef,
           status,
+          gatewayCalled: Boolean(apiKey),
         },
       });
     } catch (dbErr) {
@@ -158,16 +161,37 @@ export class SmsEthiopiaService {
   /**
    * Retrieves recent SMS logs from database
    */
-  public static async getRecentLogs(limit = 50) {
-    try {
-      return await prisma.smsLog.findMany({
-        take: limit,
+  public static async getOutboxPage(page: number, pageSize: number) {
+    const skip = (page - 1) * pageSize;
+    const now = new Date();
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const gatewayCalledWhere = { gatewayCalled: true };
+
+    const [logs, total, gatewayCallsTotal, gatewayCallsThisMonth] = await Promise.all([
+      prisma.smsLog.findMany({
+        skip,
+        take: pageSize,
         orderBy: { createdAt: 'desc' },
-      });
-    } catch (err) {
-      console.error('[SMS Ethiopia] Failed to fetch SMS outbox:', err);
-      return [];
-    }
+      }),
+      prisma.smsLog.count(),
+      prisma.smsLog.count({ where: gatewayCalledWhere }),
+      prisma.smsLog.count({
+        where: {
+          ...gatewayCalledWhere,
+          createdAt: { gte: monthStart },
+        },
+      }),
+    ]);
+
+    return {
+      outbox: logs.map(({ createdAt, ...log }) => ({
+        ...log,
+        sentAt: createdAt.toISOString(),
+      })),
+      total,
+      gatewayCallsTotal,
+      gatewayCallsThisMonth,
+    };
   }
 
   /**

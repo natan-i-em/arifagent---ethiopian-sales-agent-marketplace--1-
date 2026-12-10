@@ -2,14 +2,13 @@
 
 import React, { createContext, useContext } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { commissionsApi, disputesApi, auditLogsApi, smsApi } from '../lib/api';
+import { commissionsApi, disputesApi, auditLogsApi } from '../lib/api';
 import {
   CommissionLedgerEntry,
   PlatformFeeLedgerEntry,
   SettlementBatch,
   Dispute,
   AuditLog,
-  SmsMessage,
 } from '../types';
 
 interface FinanceContextType {
@@ -18,7 +17,6 @@ interface FinanceContextType {
   settlementBatches: SettlementBatch[];
   disputes: Dispute[];
   auditLogs: AuditLog[];
-  smsOutbox: SmsMessage[];
   isLoadingFinance: boolean;
   settleCommissions: (
     salespersonId: string,
@@ -68,11 +66,6 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     queryFn: () => auditLogsApi.getAll(),
   });
 
-  const { data: smsData, isLoading: loadingSms } = useQuery({
-    queryKey: ['smsOutbox'],
-    queryFn: () => smsApi.getOutbox(),
-  });
-
   const commissionLedger = commissionsData?.commissions || [];
   const rawBatches = batchesData?.batches || [];
 
@@ -94,8 +87,6 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const disputes = disputesData?.disputes || [];
   const auditLogs = auditLogsData?.auditLogs || [];
-  const smsOutbox = smsData?.outbox || [];
-
   // Derive platform fee ledger from orders/commission calculations
   const platformFeeLedger: PlatformFeeLedgerEntry[] = commissionLedger.map((c) => ({
     id: 'fee_' + c.id,
@@ -221,8 +212,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         settlementBatches,
         disputes,
         auditLogs,
-        smsOutbox,
-        isLoadingFinance: loadingCommissions || loadingBatches || loadingDisputes || loadingAudit || loadingSms,
+        isLoadingFinance: loadingCommissions || loadingBatches || loadingDisputes || loadingAudit,
         settleCommissions,
         settlePlatformFee,
         createDispute,

@@ -317,13 +317,14 @@ export interface SmsMessage {
   id: string;
   recipientPhone: string;
   templateName: string;
-  orderNumber: string;
+  orderNumber?: string | null;
   messageBody: string;
   provider: 'SMS Ethiopia Gateway' | 'Ethio Telecom SMS Gateway' | 'Safaricom Ethiopia Gateway' | string;
   status: 'queued' | 'submitted' | 'delivered' | 'failed';
   attempts: number;
   sentAt: string;
-  providerRef: string;
+  providerRef?: string | null;
+  gatewayCalled?: boolean | null;
   isSimulated?: boolean;
   error?: string;
 }
@@ -597,6 +598,3 @@ export interface FunnelsAnalyticsResponse {
     totalUnitsDispatched: number;
   };
 }
-
-
-

@@ -1219,17 +1219,6 @@ orderRouter.post(
         }).catch((err) => console.warn('[Merchant Stock SMS Warning]', err));
       }
 
-      // 3. Notify Sales Agent that order is held awaiting physical store check
-      if (salesPartner.phone) {
-        const agentSms = `Azwari: Order #${newOrder.orderNumber} received. Checking physical stock with ${product.business.name}. Payment link will be sent to ${body.buyerName} as soon as merchant confirms.`;
-        SmsEthiopiaService.sendSms({
-          recipientPhone: salesPartner.phone,
-          messageBody: agentSms,
-          orderNumber: newOrder.orderNumber,
-          templateName: 'agent_order_held',
-        }).catch((err) => console.warn('[Agent Alert SMS Warning]', err));
-      }
-
       await cacheService.delPattern('cache:orders:*');
       await cacheService.delPattern('cache:commissions:*');
       await cacheService.delPattern('cache:products:*');
@@ -1522,14 +1511,6 @@ orderRouter.post(
         console.warn('[Audit Log Notice]', auditErr);
       }
 
-      // Notify customer
-      SmsEthiopiaService.sendSms({
-        recipientPhone: updated.buyerPhone,
-        messageBody: `Azwari: Order #${updated.orderNumber} scheduled for delivery on ${body.scheduledDate} (${body.scheduledTimeSlot}). Driver: ${body.assignedDriverName} (${body.assignedDriverPhone}).`,
-        orderNumber: updated.orderNumber,
-        templateName: 'order_scheduled',
-      }).catch(() => { });
-
       await cacheService.delPattern('cache:orders:*');
       realtimeEmitter.emit('change', { type: 'ORDER_SCHEDULED', orderId: updated.id });
 
@@ -1611,14 +1592,6 @@ orderRouter.post(
       } catch (auditErr) {
         console.warn('[Audit Log Notice]', auditErr);
       }
-
-      // Notify customer
-      SmsEthiopiaService.sendSms({
-        recipientPhone: updated.buyerPhone,
-        messageBody: `Azwari: Order #${updated.orderNumber} is now out for delivery to ${updated.deliverySubcity}. Driver will contact you shortly.`,
-        orderNumber: updated.orderNumber,
-        templateName: 'order_dispatched',
-      }).catch(() => { });
 
       await cacheService.delPattern('cache:orders:*');
       realtimeEmitter.emit('change', { type: 'ORDER_DISPATCHED', orderId: updated.id });

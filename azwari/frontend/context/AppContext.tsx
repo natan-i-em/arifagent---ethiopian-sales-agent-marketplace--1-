@@ -48,7 +48,6 @@ export interface AppContextType {
   platformFeeLedger: PlatformFeeLedgerEntry[];
   settlementBatches: SettlementBatch[];
   disputes: Dispute[];
-  smsOutbox: SmsMessage[];
   auditLogs: AuditLog[];
   waitlist: WaitlistEntry[];
   showWaitlistModal: boolean;
@@ -263,7 +262,6 @@ const AppFacadeBridge: React.FC<{ children: React.ReactNode }> = ({ children }) 
     settlementBatches: finance.settlementBatches,
     disputes: finance.disputes,
     auditLogs: finance.auditLogs,
-    smsOutbox: finance.smsOutbox,
     settleCommissions: finance.settleCommissions,
     settlePlatformFee: finance.settlePlatformFee,
     createDispute: finance.createDispute,

@@ -18480,6 +18480,7 @@ export namespace Prisma {
     provider: string | null
     providerRef: string | null
     status: string | null
+    gatewayCalled: boolean | null
     createdAt: Date | null
   }
 
@@ -18492,6 +18493,7 @@ export namespace Prisma {
     provider: string | null
     providerRef: string | null
     status: string | null
+    gatewayCalled: boolean | null
     createdAt: Date | null
   }
 
@@ -18504,6 +18506,7 @@ export namespace Prisma {
     provider: number
     providerRef: number
     status: number
+    gatewayCalled: number
     createdAt: number
     _all: number
   }
@@ -18518,6 +18521,7 @@ export namespace Prisma {
     provider?: true
     providerRef?: true
     status?: true
+    gatewayCalled?: true
     createdAt?: true
   }
 
@@ -18530,6 +18534,7 @@ export namespace Prisma {
     provider?: true
     providerRef?: true
     status?: true
+    gatewayCalled?: true
     createdAt?: true
   }
 
@@ -18542,6 +18547,7 @@ export namespace Prisma {
     provider?: true
     providerRef?: true
     status?: true
+    gatewayCalled?: true
     createdAt?: true
     _all?: true
   }
@@ -18627,6 +18633,7 @@ export namespace Prisma {
     provider: string
     providerRef: string | null
     status: string
+    gatewayCalled: boolean | null
     createdAt: Date
     _count: SmsLogCountAggregateOutputType | null
     _min: SmsLogMinAggregateOutputType | null
@@ -18656,6 +18663,7 @@ export namespace Prisma {
     provider?: boolean
     providerRef?: boolean
     status?: boolean
+    gatewayCalled?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["smsLog"]>
 
@@ -18668,6 +18676,7 @@ export namespace Prisma {
     provider?: boolean
     providerRef?: boolean
     status?: boolean
+    gatewayCalled?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["smsLog"]>
 
@@ -18680,6 +18689,7 @@ export namespace Prisma {
     provider?: boolean
     providerRef?: boolean
     status?: boolean
+    gatewayCalled?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["smsLog"]>
 
@@ -18692,10 +18702,11 @@ export namespace Prisma {
     provider?: boolean
     providerRef?: boolean
     status?: boolean
+    gatewayCalled?: boolean
     createdAt?: boolean
   }
 
-  export type SmsLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "recipientPhone" | "templateName" | "orderNumber" | "messageBody" | "provider" | "providerRef" | "status" | "createdAt", ExtArgs["result"]["smsLog"]>
+  export type SmsLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "recipientPhone" | "templateName" | "orderNumber" | "messageBody" | "provider" | "providerRef" | "status" | "gatewayCalled" | "createdAt", ExtArgs["result"]["smsLog"]>
 
   export type $SmsLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SmsLog"
@@ -18709,6 +18720,7 @@ export namespace Prisma {
       provider: string
       providerRef: string | null
       status: string
+      gatewayCalled: boolean | null
       createdAt: Date
     }, ExtArgs["result"]["smsLog"]>
     composites: {}
@@ -19141,6 +19153,7 @@ export namespace Prisma {
     readonly provider: FieldRef<"SmsLog", 'String'>
     readonly providerRef: FieldRef<"SmsLog", 'String'>
     readonly status: FieldRef<"SmsLog", 'String'>
+    readonly gatewayCalled: FieldRef<"SmsLog", 'Boolean'>
     readonly createdAt: FieldRef<"SmsLog", 'DateTime'>
   }
     
@@ -31219,6 +31232,7 @@ export namespace Prisma {
     provider: 'provider',
     providerRef: 'providerRef',
     status: 'status',
+    gatewayCalled: 'gatewayCalled',
     createdAt: 'createdAt'
   };
 
@@ -32941,6 +32955,7 @@ export namespace Prisma {
     provider?: StringFilter<"SmsLog"> | string
     providerRef?: StringNullableFilter<"SmsLog"> | string | null
     status?: StringFilter<"SmsLog"> | string
+    gatewayCalled?: BoolNullableFilter<"SmsLog"> | boolean | null
     createdAt?: DateTimeFilter<"SmsLog"> | Date | string
   }
 
@@ -32953,6 +32968,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerRef?: SortOrderInput | SortOrder
     status?: SortOrder
+    gatewayCalled?: SortOrderInput | SortOrder
     createdAt?: SortOrder
   }
 
@@ -32968,6 +32984,7 @@ export namespace Prisma {
     provider?: StringFilter<"SmsLog"> | string
     providerRef?: StringNullableFilter<"SmsLog"> | string | null
     status?: StringFilter<"SmsLog"> | string
+    gatewayCalled?: BoolNullableFilter<"SmsLog"> | boolean | null
     createdAt?: DateTimeFilter<"SmsLog"> | Date | string
   }, "id">
 
@@ -32980,6 +32997,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerRef?: SortOrderInput | SortOrder
     status?: SortOrder
+    gatewayCalled?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: SmsLogCountOrderByAggregateInput
     _max?: SmsLogMaxOrderByAggregateInput
@@ -32998,6 +33016,7 @@ export namespace Prisma {
     provider?: StringWithAggregatesFilter<"SmsLog"> | string
     providerRef?: StringNullableWithAggregatesFilter<"SmsLog"> | string | null
     status?: StringWithAggregatesFilter<"SmsLog"> | string
+    gatewayCalled?: BoolNullableWithAggregatesFilter<"SmsLog"> | boolean | null
     createdAt?: DateTimeWithAggregatesFilter<"SmsLog"> | Date | string
   }
 
@@ -35376,6 +35395,7 @@ export namespace Prisma {
     provider?: string
     providerRef?: string | null
     status?: string
+    gatewayCalled?: boolean | null
     createdAt?: Date | string
   }
 
@@ -35388,6 +35408,7 @@ export namespace Prisma {
     provider?: string
     providerRef?: string | null
     status?: string
+    gatewayCalled?: boolean | null
     createdAt?: Date | string
   }
 
@@ -35400,6 +35421,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerRef?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    gatewayCalled?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -35412,6 +35434,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerRef?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    gatewayCalled?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -35424,6 +35447,7 @@ export namespace Prisma {
     provider?: string
     providerRef?: string | null
     status?: string
+    gatewayCalled?: boolean | null
     createdAt?: Date | string
   }
 
@@ -35436,6 +35460,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerRef?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    gatewayCalled?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -35448,6 +35473,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerRef?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    gatewayCalled?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -37600,6 +37626,11 @@ export namespace Prisma {
     _max?: NestedEnumDisputeStatusFilter<$PrismaModel>
   }
 
+  export type BoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
   export type SmsLogCountOrderByAggregateInput = {
     id?: SortOrder
     recipientPhone?: SortOrder
@@ -37609,6 +37640,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerRef?: SortOrder
     status?: SortOrder
+    gatewayCalled?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -37621,6 +37653,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerRef?: SortOrder
     status?: SortOrder
+    gatewayCalled?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -37633,7 +37666,16 @@ export namespace Prisma {
     provider?: SortOrder
     providerRef?: SortOrder
     status?: SortOrder
+    gatewayCalled?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type BusinessNullableScalarRelationFilter = {
@@ -39418,6 +39460,10 @@ export namespace Prisma {
     update?: XOR<XOR<OrderUpdateToOneWithWhereWithoutDisputesInput, OrderUpdateWithoutDisputesInput>, OrderUncheckedUpdateWithoutDisputesInput>
   }
 
+  export type NullableBoolFieldUpdateOperationsInput = {
+    set?: boolean | null
+  }
+
   export type BusinessCreateNestedOneWithoutAuditLogsInput = {
     create?: XOR<BusinessCreateWithoutAuditLogsInput, BusinessUncheckedCreateWithoutAuditLogsInput>
     connectOrCreate?: BusinessCreateOrConnectWithoutAuditLogsInput
@@ -40025,6 +40071,19 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumDisputeStatusFilter<$PrismaModel>
     _max?: NestedEnumDisputeStatusFilter<$PrismaModel>
+  }
+
+  export type NestedBoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
+  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<

@@ -318,15 +318,6 @@ authRouter.post('/register-supplier', signupLimiter, validateSupplierRegistratio
       });
     } catch {}
 
-    // 8. Automatic Welcome SMS via SMS Ethiopia Gateway
-    const welcomeMsg = `Welcome ${resolvedBusinessName} to Azwari! Your merchant account is verified and ready. You can log in and start listing products immediately.`;
-    await SmsEthiopiaService.sendSms({
-      recipientPhone: phone,
-      messageBody: welcomeMsg,
-      orderNumber: dbBusiness.id,
-      templateName: 'merchant_registered',
-    }).catch(() => {});
-
     const signedToken = signToken({
       userId: dbUser.id,
       authUserId: dbUser.authUserId || dbUser.id,
@@ -513,15 +504,6 @@ authRouter.post('/register-agent', signupLimiter, validateAgentRegistration, asy
         },
       });
     } catch {}
-
-    // 6. Automatic Welcome SMS via SMS Ethiopia Gateway
-    const welcomeMsg = `Welcome ${fullName} to Azwari! Your sales agent account is verified and ready. You can log in and start selling products immediately.`;
-    await SmsEthiopiaService.sendSms({
-      recipientPhone: phone,
-      messageBody: welcomeMsg,
-      orderNumber: spId,
-      templateName: 'agent_registered',
-    }).catch(() => {});
 
     const signedToken = signToken({
       userId: dbUser.id,
@@ -1359,5 +1341,4 @@ authRouter.get('/users', async (_req: Request, res: Response) => {
     res.status(500).json({ success: false, error: error.message || 'Failed to fetch users directory' });
   }
 });
-
 

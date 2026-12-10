@@ -338,6 +338,7 @@ exports.Prisma.SmsLogScalarFieldEnum = {
   provider: 'provider',
   providerRef: 'providerRef',
   status: 'status',
+  gatewayCalled: 'gatewayCalled',
   createdAt: 'createdAt'
 };
 

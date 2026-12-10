@@ -497,7 +497,18 @@ export const auditLogsApi = {
 };
 
 export const smsApi = {
-  getOutbox: async () => apiRequest<{ success: boolean; count: number; outbox: SmsMessage[] }>('/sms/outbox'),
+  getOutbox: async (page = 1, pageSize = 10) =>
+    apiRequest<{
+      success: boolean;
+      count: number;
+      total: number;
+      totalPages: number;
+      page: number;
+      pageSize: number;
+      gatewayCallsTotal: number;
+      gatewayCallsThisMonth: number;
+      outbox: SmsMessage[];
+    }>(`/sms/outbox?page=${page}&pageSize=${pageSize}`),
 };
 
 export const walletApi = {

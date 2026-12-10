@@ -12,7 +12,6 @@ import {
   Coins,
   TrendingUp,
   Activity,
-  UserPlus,
   Building2,
   ChevronRight,
   X,
@@ -39,7 +38,6 @@ interface AdminSidebarProps {
   pendingVerificationsCount: number;
   pendingDisputesCount: number;
   activeDeliveriesCount?: number;
-  waitlistCount: number;
   usersCount: number;
   ordersCount: number;
   totalGMV: number;
@@ -53,7 +51,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   pendingVerificationsCount,
   pendingDisputesCount,
   activeDeliveriesCount = 0,
-  waitlistCount,
   usersCount,
   ordersCount,
   totalGMV,
@@ -98,13 +95,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         icon: ShieldCheck,
         badge: pendingVerificationsCount > 0 ? `${pendingVerificationsCount} pending` : undefined,
         badgeColor: 'bg-amber-500 text-white font-bold',
-      },
-      {
-        id: 'waitlist',
-        label: t('adminSidebar.waitlist'),
-        icon: UserPlus,
-        badge: waitlistCount > 0 ? waitlistCount : undefined,
-        badgeColor: 'bg-slate-200 text-slate-800',
       },
       {
         id: 'disputes',

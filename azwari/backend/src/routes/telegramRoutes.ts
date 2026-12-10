@@ -69,15 +69,13 @@ export async function processStockDecision(
       templateName: 'order_payment_instructions',
     }).catch((err) => console.warn('[Buyer SMS Error]', err));
 
-    // 3. Notify Sales Agent
     if (order.salesPartner?.phone) {
-      const agentSmsText = `Azwari Alert: ${order.business.name} confirmed stock for #${order.orderNumber}! Payment link sent to buyer ${order.buyerName}.`;
       SmsEthiopiaService.sendSms({
         recipientPhone: order.salesPartner.phone,
-        messageBody: agentSmsText,
+        messageBody: `Azwari: Stock confirmed for order #${order.orderNumber} (${productName}) by ${order.business.name}. Payment instructions have been sent to the customer.`,
         orderNumber: order.orderNumber,
         templateName: 'agent_stock_confirmed',
-      }).catch(() => {});
+      }).catch((err) => console.warn('[Agent Stock Confirmation SMS Warning]', err));
     }
 
     // 4. Invalidate caches & emit SSE
@@ -109,18 +107,16 @@ export async function processStockDecision(
       }).catch((e) => console.warn('[Stock zero error]', e));
     }
 
-    // 3. CUSTOMER NEVER RECEIVES AN SMS! Customer is completely shielded.
-
-    // 4. Alert Sales Agent only so they can recommend an alternative item to the customer
     if (order.salesPartner?.phone) {
-      const agentSmsText = `Azwari Notice: ${productName} ran out of physical stock at ${order.business.name}. Order #${order.orderNumber} cancelled. Buyer was NOT sent any link. Please recommend an alternative item.`;
       SmsEthiopiaService.sendSms({
         recipientPhone: order.salesPartner.phone,
-        messageBody: agentSmsText,
+        messageBody: `Azwari: ${productName} is out of stock at ${order.business.name}. Order #${order.orderNumber} was cancelled. No payment instructions were sent to the customer; please help them choose an alternative.`,
         orderNumber: order.orderNumber,
-        templateName: 'agent_stock_sold_out',
-      }).catch(() => {});
+        templateName: 'agent_stock_rejected',
+      }).catch((err) => console.warn('[Agent Stock Rejection SMS Warning]', err));
     }
+
+    // 3. CUSTOMER NEVER RECEIVES AN SMS! Customer is completely shielded.
 
     // 5. Invalidate caches & emit SSE
     await cacheService.delPattern('cache:orders:*');
@@ -215,25 +211,7 @@ export async function processPaymentDecision(
       console.warn('[Audit Log Notice]', auditErr);
     }
 
-    // 3. Buyer SMS Notification
-    SmsEthiopiaService.sendSms({
-      recipientPhone: order.buyerPhone,
-      messageBody: `Azwari: Payment for order #${order.orderNumber} is verified! Your order is being packed for delivery.`,
-      orderNumber: order.orderNumber,
-      templateName: 'order_payment_verified',
-    }).catch((err) => console.warn('[Buyer Verified SMS Warning]', err));
-
-    // 4. Sales Agent SMS Alert
-    if (order.salesPartner?.phone) {
-      SmsEthiopiaService.sendSms({
-        recipientPhone: order.salesPartner.phone,
-        messageBody: `Azwari Alert: Payment verified for order #${order.orderNumber}! Commission of ETB ${order.commissionAmount} secured in escrow.`,
-        orderNumber: order.orderNumber,
-        templateName: 'agent_payment_verified',
-      }).catch(() => {});
-    }
-
-    // 5. If verified from Web Portal and merchant has Telegram, notify Telegram chat
+    // 3. If verified from Web Portal and merchant has Telegram, notify Telegram chat
     if (!verifiedBy.includes('TELEGRAM') && (order.business as any)?.telegramChatId) {
       TelegramBotService.sendMessage(
         (order.business as any).telegramChatId,
@@ -294,25 +272,6 @@ export async function processPaymentDecision(
       });
     } catch (auditErr) {
       console.warn('[Audit Log Notice]', auditErr);
-    }
-
-    // Buyer SMS Notification to re-upload
-    const trackingUrl = `https://arifagent-ethiopian-sales-agent-mar.vercel.app/track?token=${order.publicAccessToken}`;
-    SmsEthiopiaService.sendSms({
-      recipientPhone: order.buyerPhone,
-      messageBody: `Azwari Notice: We could not verify payment for order #${order.orderNumber}. Please check your transaction ID and re-upload screenshot: ${trackingUrl}`,
-      orderNumber: order.orderNumber,
-      templateName: 'order_payment_rejected',
-    }).catch(() => {});
-
-    // Sales Agent SMS Alert
-    if (order.salesPartner?.phone) {
-      SmsEthiopiaService.sendSms({
-        recipientPhone: order.salesPartner.phone,
-        messageBody: `Azwari Alert: Payment slip for order #${order.orderNumber} was rejected by ${order.business.name}. Buyer asked to re-upload.`,
-        orderNumber: order.orderNumber,
-        templateName: 'agent_payment_rejected',
-      }).catch(() => {});
     }
 
     // If rejected from Web Portal and merchant has Telegram, notify Telegram chat

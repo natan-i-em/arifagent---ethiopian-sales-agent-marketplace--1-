@@ -343,10 +343,12 @@ model SmsLog {
   provider       String   @default("Ethio Telecom SMS Gateway")
   providerRef    String?
   status         String   @default("delivered")
+  gatewayCalled  Boolean?
   createdAt      DateTime @default(now())
 
   @@index([recipientPhone])
   @@index([orderNumber])
+  @@index([gatewayCalled, createdAt])
 }
 
 model AuditLog {
