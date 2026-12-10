@@ -493,7 +493,22 @@ export const waitlistApi = {
 };
 
 export const auditLogsApi = {
-  getAll: async (limit = 100) => apiRequest<{ success: boolean; count: number; auditLogs: AuditLog[] }>(`/audit-logs?limit=${limit}`),
+  getAll: async (page = 1, pageSize = 10, search = '') => {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (search.trim()) query.set('search', search.trim());
+    return apiRequest<{
+      success: boolean;
+      count: number;
+      total: number;
+      totalPages: number;
+      page: number;
+      pageSize: number;
+      auditLogs: AuditLog[];
+    }>(`/audit-logs?${query.toString()}`);
+  },
 };
 
 export const smsApi = {

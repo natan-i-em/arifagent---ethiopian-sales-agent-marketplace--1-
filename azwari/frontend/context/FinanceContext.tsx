@@ -2,13 +2,12 @@
 
 import React, { createContext, useContext } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { commissionsApi, disputesApi, auditLogsApi } from '../lib/api';
+import { commissionsApi, disputesApi } from '../lib/api';
 import {
   CommissionLedgerEntry,
   PlatformFeeLedgerEntry,
   SettlementBatch,
   Dispute,
-  AuditLog,
 } from '../types';
 
 interface FinanceContextType {
@@ -16,7 +15,6 @@ interface FinanceContextType {
   platformFeeLedger: PlatformFeeLedgerEntry[];
   settlementBatches: SettlementBatch[];
   disputes: Dispute[];
-  auditLogs: AuditLog[];
   isLoadingFinance: boolean;
   settleCommissions: (
     salespersonId: string,
@@ -61,11 +59,6 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     queryFn: () => disputesApi.getAll(),
   });
 
-  const { data: auditLogsData, isLoading: loadingAudit } = useQuery({
-    queryKey: ['auditLogs'],
-    queryFn: () => auditLogsApi.getAll(),
-  });
-
   const commissionLedger = commissionsData?.commissions || [];
   const rawBatches = batchesData?.batches || [];
 
@@ -86,7 +79,6 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }));
 
   const disputes = disputesData?.disputes || [];
-  const auditLogs = auditLogsData?.auditLogs || [];
   // Derive platform fee ledger from orders/commission calculations
   const platformFeeLedger: PlatformFeeLedgerEntry[] = commissionLedger.map((c) => ({
     id: 'fee_' + c.id,
@@ -211,8 +203,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         platformFeeLedger,
         settlementBatches,
         disputes,
-        auditLogs,
-        isLoadingFinance: loadingCommissions || loadingBatches || loadingDisputes || loadingAudit,
+        isLoadingFinance: loadingCommissions || loadingBatches || loadingDisputes,
         settleCommissions,
         settlePlatformFee,
         createDispute,

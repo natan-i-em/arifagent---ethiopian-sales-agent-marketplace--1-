@@ -20,7 +20,6 @@ import {
   SettlementBatch,
   Dispute,
   SmsMessage,
-  AuditLog,
   VerificationStatus,
   PaymentMethodProvider,
   SupplierPaymentAccount,
@@ -48,7 +47,6 @@ export interface AppContextType {
   platformFeeLedger: PlatformFeeLedgerEntry[];
   settlementBatches: SettlementBatch[];
   disputes: Dispute[];
-  auditLogs: AuditLog[];
   waitlist: WaitlistEntry[];
   showWaitlistModal: boolean;
   setShowWaitlistModal: (open: boolean) => void;
@@ -261,7 +259,6 @@ const AppFacadeBridge: React.FC<{ children: React.ReactNode }> = ({ children }) 
     platformFeeLedger: finance.platformFeeLedger,
     settlementBatches: finance.settlementBatches,
     disputes: finance.disputes,
-    auditLogs: finance.auditLogs,
     settleCommissions: finance.settleCommissions,
     settlePlatformFee: finance.settlePlatformFee,
     createDispute: finance.createDispute,

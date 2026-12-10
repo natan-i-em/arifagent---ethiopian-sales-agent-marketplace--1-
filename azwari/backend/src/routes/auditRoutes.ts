@@ -12,8 +12,14 @@ export const auditRouter = Router();
 auditRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const user = req.user!;
-    const limit = Math.min(Number(req.query.limit) || 100, 500);
-    const cacheKey = `cache:audit:${user.role}:${user.businessId || 'all'}:${limit}`;
+    const rawPage = Number(req.query.page ?? 1);
+    const rawPageSize = Number(req.query.pageSize ?? 10);
+    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const pageSize = Number.isInteger(rawPageSize) && rawPageSize > 0
+      ? Math.min(rawPageSize, 50)
+      : 10;
+    const search = String(req.query.search ?? '').trim().slice(0, 200);
+    const cacheKey = `cache:audit:${user.role}:${user.businessId || 'all'}:${page}:${pageSize}:${search}`;
     const cached = await cacheService.get(cacheKey);
     if (cached) {
       res.status(200).json(cached);
@@ -27,11 +33,29 @@ auditRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Respons
       whereClause = { businessId: user.businessId };
     }
 
-    const logs = await prisma.auditLog.findMany({
-      where: whereClause,
-      orderBy: { timestamp: 'desc' },
-      take: limit,
-    });
+    const searchClause = search
+      ? {
+          OR: [
+            { action: { contains: search, mode: 'insensitive' as const } },
+            { actorName: { contains: search, mode: 'insensitive' as const } },
+            { actorRole: { contains: search, mode: 'insensitive' as const } },
+            { entityType: { contains: search, mode: 'insensitive' as const } },
+            { entityId: { contains: search, mode: 'insensitive' as const } },
+            { description: { contains: search, mode: 'insensitive' as const } },
+          ],
+        }
+      : {};
+    const where = { AND: [whereClause, searchClause] };
+
+    const [logs, total] = await Promise.all([
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { timestamp: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      prisma.auditLog.count({ where }),
+    ]);
 
     const formatted = logs.map((l) => ({
       id: l.id,
@@ -45,7 +69,15 @@ auditRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Respons
       businessId: l.businessId || undefined,
     }));
 
-    const responsePayload = { success: true, count: formatted.length, auditLogs: formatted };
+    const responsePayload = {
+      success: true,
+      count: formatted.length,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+      auditLogs: formatted,
+    };
     await cacheService.set(cacheKey, responsePayload, 30);
     res.status(200).json(responsePayload);
   } catch (error: any) {

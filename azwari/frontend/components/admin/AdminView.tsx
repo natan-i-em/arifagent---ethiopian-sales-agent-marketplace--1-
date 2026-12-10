@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '../../context/AppContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
-import { commissionsApi, analyticsApi, ordersApi, smsApi } from '../../lib/api';
+import { commissionsApi, analyticsApi, ordersApi, smsApi, auditLogsApi } from '../../lib/api';
 import { Order } from '../../types';
 import { 
   ShieldCheck, 
@@ -75,7 +75,6 @@ export const AdminView: React.FC = () => {
     platformFeeLedger, 
     settlementBatches, 
     disputes, 
-    auditLogs,
     waitlist,
     currentUser,
     inviteWaitlistEntry,
@@ -126,6 +125,8 @@ export const AdminView: React.FC = () => {
   const [disputeDecision, setDisputeDecision] = useState('');
   const [disputeNote, setDisputeNote] = useState('');
   const [auditSearch, setAuditSearch] = useState('');
+  const [debouncedAuditSearch, setDebouncedAuditSearch] = useState('');
+  const [auditPage, setAuditPage] = useState(1);
   const [smsPage, setSmsPage] = useState(1);
 
   const {
@@ -136,6 +137,22 @@ export const AdminView: React.FC = () => {
     queryKey: ['smsOutbox', smsPage],
     queryFn: () => smsApi.getOutbox(smsPage, 10),
     enabled: activeTab === 'sms',
+    staleTime: 10000,
+  });
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedAuditSearch(auditSearch.trim()), 250);
+    return () => clearTimeout(timeout);
+  }, [auditSearch]);
+
+  const {
+    data: auditData,
+    isLoading: isLoadingAudit,
+    error: auditError,
+  } = useQuery({
+    queryKey: ['auditLogs', auditPage, debouncedAuditSearch],
+    queryFn: () => auditLogsApi.getAll(auditPage, 10, debouncedAuditSearch),
+    enabled: activeTab === 'audit',
     staleTime: 10000,
   });
 
@@ -586,13 +603,6 @@ export const AdminView: React.FC = () => {
     `);
     printWindow.document.close();
   };
-
-  const filteredAuditLogs = auditLogs.filter(
-    (log) =>
-      log.description.toLowerCase().includes(auditSearch.toLowerCase()) ||
-      log.action.toLowerCase().includes(auditSearch.toLowerCase()) ||
-      log.actorName.toLowerCase().includes(auditSearch.toLowerCase())
-  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -2475,19 +2485,23 @@ export const AdminView: React.FC = () => {
               <div className="px-6 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
-                    Cryptographic Audit Ledger
+                    Audit trail
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Tamper-evident log of all order transitions, payment confirmations, and commission creations.
+                    Search and review recorded platform actions, newest first.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-64">
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
-                    placeholder="Search audit trail..."
+                    placeholder="Search all audit records..."
                     value={auditSearch}
-                    onChange={(e) => setAuditSearch(e.target.value)}
+                    onChange={(e) => {
+                      setAuditSearch(e.target.value);
+                      setAuditPage(1);
+                    }}
+                    aria-label="Search audit trail"
                     className="w-full text-xs rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 bg-white/90"
                   />
                 </div>
@@ -2505,17 +2519,34 @@ export const AdminView: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredAuditLogs.length === 0 ? (
+                    {isLoadingAudit ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-slate-500 text-xs">
-                          No audit records found. Real-time actions across the platform will be cryptographically logged here.
+                        <td colSpan={5} className="py-8 text-center text-slate-500">
+                          Loading audit records…
+                        </td>
+                      </tr>
+                    ) : auditError ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 px-4 text-center text-rose-700">
+                          Could not load audit records: {auditError instanceof Error ? auditError.message : 'Please try again.'}
+                        </td>
+                      </tr>
+                    ) : !auditData?.total ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-slate-500">
+                          {debouncedAuditSearch
+                            ? 'No audit records match your search.'
+                            : 'No audit records have been recorded yet.'}
                         </td>
                       </tr>
                     ) : (
-                      filteredAuditLogs.map((log) => (
+                      (auditData?.auditLogs ?? []).map((log) => (
                         <tr key={log.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
-                            {new Date(log.timestamp).toLocaleTimeString()}
+                          <td className="py-3 px-4 font-mono text-slate-600 text-[11px] whitespace-nowrap">
+                            {new Date(log.timestamp).toLocaleString(undefined, {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            })}
                           </td>
                           <td className="py-3 px-4">
                             <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
@@ -2529,7 +2560,7 @@ export const AdminView: React.FC = () => {
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
                             {log.entityType} #{log.entityId}
                           </td>
-                          <td className="py-3 px-4 text-slate-700">
+                          <td className="py-3 px-4 text-slate-700 min-w-[22rem] max-w-2xl whitespace-pre-wrap break-words">
                             {log.description}
                           </td>
                         </tr>
@@ -2538,6 +2569,55 @@ export const AdminView: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              {auditData && auditData.totalPages > 1 && (
+                <nav
+                  aria-label="Audit trail pages"
+                  className="flex flex-col gap-3 border-t border-slate-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="text-xs text-slate-500">
+                    Showing {(auditPage - 1) * auditData.pageSize + 1}–
+                    {Math.min(auditPage * auditData.pageSize, auditData.total)} of {auditData.total} records
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setAuditPage((page) => Math.max(1, page - 1))}
+                      disabled={auditPage === 1 || isLoadingAudit}
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    {Array.from(
+                      { length: Math.min(3, auditData.totalPages) },
+                      (_, index) =>
+                        Math.max(1, Math.min(auditPage - 1, auditData.totalPages - 2)) + index,
+                    ).map((page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        aria-current={page === auditPage ? 'page' : undefined}
+                        onClick={() => setAuditPage(page)}
+                        disabled={isLoadingAudit}
+                        className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums disabled:cursor-wait ${
+                          page === auditPage
+                            ? 'border-slate-900 bg-slate-900 text-white'
+                            : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setAuditPage((page) => Math.min(auditData.totalPages, page + 1))}
+                      disabled={auditPage >= auditData.totalPages || isLoadingAudit}
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </nav>
+              )}
             </div>
           )}
 
