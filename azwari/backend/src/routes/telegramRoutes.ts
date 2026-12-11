@@ -57,7 +57,7 @@ export async function processStockDecision(
     });
 
     // 2. NOW AND ONLY NOW: Dispatch Official Payment SMS to Customer
-    const trackingUrl = `https://arifagent-ethiopian-sales-agent-mar.vercel.app/track?token=${order.publicAccessToken}`;
+    const trackingUrl = `https://azwari.com.et/track?token=${order.publicAccessToken}`;
     const buyerSmsText = 
       `Azwari: Your order for ${productName} (#${order.orderNumber}) is confirmed & reserved by ${order.business.name}. ` +
       `Total: ETB ${Number(order.totalAmount).toLocaleString()}. Transfer via Telebirr/CBE: ${trackingUrl}`;

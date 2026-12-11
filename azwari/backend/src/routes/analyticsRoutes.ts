@@ -383,7 +383,7 @@ analyticsRouter.post('/nudge', requireAuth, requireRole('admin'), async (req: Au
     }
 
     const defaultMsg = targetType === 'supplier'
-      ? `Hello ${name}! Your Azwari supplier account is ready. 100+ active Addis sales agents are waiting to market your items. Log in at https://arifagent-ethiopian-sales-agent-mar.vercel.app/signin to upload your first product!`
+      ? `Hello ${name}! Your Azwari supplier account is ready. 100+ active Addis sales agents are waiting to market your items. Log in at https://azwari.com.et/signin to upload your first product!`
       : `Hello ${name}! Welcome to Azwari. Check out today's top-moving Ethiopian products with high commission rates. Share your catalog link to earn your first commission!`;
 
     const messageBody = message || defaultMsg;

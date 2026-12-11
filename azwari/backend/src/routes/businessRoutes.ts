@@ -219,7 +219,7 @@ businessRouter.post('/:id/verify', requireAuth, requireRole('admin'), async (req
         });
 
         if (updated.phone) {
-          const smsBody = `Congratulations ${updated.name}! Your Azwari supplier account has been verified and approved. You can now log in at https://arifagent-ethiopian-sales-agent-mar.vercel.app/signin to start listing your merchandise!`;
+          const smsBody = `Congratulations ${updated.name}! Your Azwari supplier account has been verified and approved. You can now log in at https://azwari.com.et/signin to start listing your merchandise!`;
           await SmsEthiopiaService.sendSms({
             recipientPhone: updated.phone,
             messageBody: smsBody,

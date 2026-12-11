@@ -213,7 +213,7 @@ export const SalespersonView: React.FC = () => {
       alert(`Order #${order.orderNumber} was marked out of stock by ${order.supplierName}. The customer was shielded from notifications. Please recommend an alternative product to the buyer.`);
       return;
     }
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://arifagent-ethiopian-sales-agent-mar.vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://azwari.com.et/';
     const link = `${origin}/track?token=${order.publicAccessToken}`;
     navigator.clipboard.writeText(link);
     setCopiedOrderId(order.id);

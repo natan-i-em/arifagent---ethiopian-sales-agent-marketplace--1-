@@ -467,7 +467,7 @@ orderRouter.post('/public/:token/chapa-checkout', async (req: any, res: Response
       }
     }
     if (!frontendOrigin) {
-      frontendOrigin = 'https://arifagent-ethiopian-sales-agent-mar.vercel.app';
+      frontendOrigin = 'https://azwari.com.et/';
     }
 
     const returnUrl = `${frontendOrigin}/track?token=${token}&chapa=success&tx_ref=${txRef}`;
@@ -1209,7 +1209,7 @@ orderRouter.post(
 
       // 2. Fallback SMS to merchant phone with 1-click verify link
       if (product.business.phone) {
-        const verifyStockUrl = `https://arifagent-ethiopian-sales-agent-mar.vercel.app/verify-stock?token=${newOrder.publicAccessToken}`;
+        const verifyStockUrl = `https://azwari.com.et//verify-stock?token=${newOrder.publicAccessToken}`;
         const merchantStockSms = `Azwari Stock Check: Order #${newOrder.orderNumber} for "${product.name}" (${requestedQty} unit(s)). In stock in your shop? Confirm/Reject 1-tap: ${verifyStockUrl}`;
         SmsEthiopiaService.sendSms({
           recipientPhone: product.business.phone,
