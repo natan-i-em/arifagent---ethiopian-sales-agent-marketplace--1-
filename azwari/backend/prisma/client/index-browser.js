@@ -152,6 +152,7 @@ exports.Prisma.BusinessScalarFieldEnum = {
   phone: 'phone',
   contactEmail: 'contactEmail',
   commissionReserveBalance: 'commissionReserveBalance',
+  archivedAt: 'archivedAt',
   subscriptionPlan: 'subscriptionPlan',
   subscriptionStatus: 'subscriptionStatus',
   createdAt: 'createdAt',
@@ -191,6 +192,7 @@ exports.Prisma.SalesPartnerScalarFieldEnum = {
   eligibleCommissions: 'eligibleCommissions',
   paidCommissions: 'paidCommissions',
   enrolledProductIds: 'enrolledProductIds',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

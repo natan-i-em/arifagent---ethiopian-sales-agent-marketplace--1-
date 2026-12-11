@@ -65,7 +65,7 @@ export const formatBusinessForFrontend = (b: any) => ({
  */
 businessRouter.get('/', async (_req: any, res: Response): Promise<void> => {
   try {
-    const cacheKey = 'cache:businesses:all';
+    const cacheKey = 'cache:businesses:active:v2';
     const cached = await cacheService.get(cacheKey);
     if (cached) {
       res.status(200).json(cached);
@@ -73,6 +73,7 @@ businessRouter.get('/', async (_req: any, res: Response): Promise<void> => {
     }
 
     const businesses = await prisma.business.findMany({
+      where: { archivedAt: null },
       include: {
         paymentAccounts: true,
         wallet: true,
@@ -96,15 +97,15 @@ businessRouter.get('/', async (_req: any, res: Response): Promise<void> => {
 businessRouter.get('/:id', async (req: any, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const cacheKey = `cache:businesses:${id}`;
+    const cacheKey = `cache:businesses:active:v2:${id}`;
     const cached = await cacheService.get(cacheKey);
     if (cached) {
       res.status(200).json(cached);
       return;
     }
 
-    const b = await prisma.business.findUnique({
-      where: { id },
+    const b = await prisma.business.findFirst({
+      where: { id, archivedAt: null },
       include: { 
         paymentAccounts: true,
         wallet: true,
@@ -136,6 +137,12 @@ businessRouter.patch('/:id', requireAuth, async (req: AuthenticatedRequest, res:
 
     if (user.role === 'supplier' && user.businessId !== id) {
       res.status(403).json({ success: false, error: 'Forbidden: You do not have permission to edit this business profile' });
+      return;
+    }
+
+    const activeBusiness = await prisma.business.findFirst({ where: { id, archivedAt: null }, select: { id: true } });
+    if (!activeBusiness) {
+      res.status(404).json({ success: false, error: 'Business not found' });
       return;
     }
 
@@ -185,6 +192,11 @@ businessRouter.post('/:id/verify', requireAuth, requireRole('admin'), async (req
   try {
     const { id } = req.params;
     const { status = 'verified' } = req.body;
+    const activeBusiness = await prisma.business.findFirst({ where: { id, archivedAt: null }, select: { id: true } });
+    if (!activeBusiness) {
+      res.status(404).json({ success: false, error: 'Business not found' });
+      return;
+    }
 
     const statusMap: Record<string, VerificationStatus> = {
       verified: VerificationStatus.VERIFIED,

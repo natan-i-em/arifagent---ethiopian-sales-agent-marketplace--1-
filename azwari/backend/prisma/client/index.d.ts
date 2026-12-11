@@ -4605,6 +4605,7 @@ export namespace Prisma {
     phone: string | null
     contactEmail: string | null
     commissionReserveBalance: Decimal | null
+    archivedAt: Date | null
     subscriptionPlan: string | null
     subscriptionStatus: string | null
     createdAt: Date | null
@@ -4629,6 +4630,7 @@ export namespace Prisma {
     phone: string | null
     contactEmail: string | null
     commissionReserveBalance: Decimal | null
+    archivedAt: Date | null
     subscriptionPlan: string | null
     subscriptionStatus: string | null
     createdAt: Date | null
@@ -4653,6 +4655,7 @@ export namespace Prisma {
     phone: number
     contactEmail: number
     commissionReserveBalance: number
+    archivedAt: number
     subscriptionPlan: number
     subscriptionStatus: number
     createdAt: number
@@ -4687,6 +4690,7 @@ export namespace Prisma {
     phone?: true
     contactEmail?: true
     commissionReserveBalance?: true
+    archivedAt?: true
     subscriptionPlan?: true
     subscriptionStatus?: true
     createdAt?: true
@@ -4711,6 +4715,7 @@ export namespace Prisma {
     phone?: true
     contactEmail?: true
     commissionReserveBalance?: true
+    archivedAt?: true
     subscriptionPlan?: true
     subscriptionStatus?: true
     createdAt?: true
@@ -4735,6 +4740,7 @@ export namespace Prisma {
     phone?: true
     contactEmail?: true
     commissionReserveBalance?: true
+    archivedAt?: true
     subscriptionPlan?: true
     subscriptionStatus?: true
     createdAt?: true
@@ -4846,6 +4852,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance: Decimal
+    archivedAt: Date | null
     subscriptionPlan: string
     subscriptionStatus: string
     createdAt: Date
@@ -4889,6 +4896,7 @@ export namespace Prisma {
     phone?: boolean
     contactEmail?: boolean
     commissionReserveBalance?: boolean
+    archivedAt?: boolean
     subscriptionPlan?: boolean
     subscriptionStatus?: boolean
     createdAt?: boolean
@@ -4921,6 +4929,7 @@ export namespace Prisma {
     phone?: boolean
     contactEmail?: boolean
     commissionReserveBalance?: boolean
+    archivedAt?: boolean
     subscriptionPlan?: boolean
     subscriptionStatus?: boolean
     createdAt?: boolean
@@ -4945,6 +4954,7 @@ export namespace Prisma {
     phone?: boolean
     contactEmail?: boolean
     commissionReserveBalance?: boolean
+    archivedAt?: boolean
     subscriptionPlan?: boolean
     subscriptionStatus?: boolean
     createdAt?: boolean
@@ -4969,13 +4979,14 @@ export namespace Prisma {
     phone?: boolean
     contactEmail?: boolean
     commissionReserveBalance?: boolean
+    archivedAt?: boolean
     subscriptionPlan?: boolean
     subscriptionStatus?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type BusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"telegramChatId" | "telegramUsername" | "telegramConnectedAt" | "id" | "authUserId" | "name" | "tradeName" | "tinNumber" | "licenseNumber" | "verificationStatus" | "verificationDocumentUrl" | "city" | "subcity" | "specificLocation" | "phone" | "contactEmail" | "commissionReserveBalance" | "subscriptionPlan" | "subscriptionStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+  export type BusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"telegramChatId" | "telegramUsername" | "telegramConnectedAt" | "id" | "authUserId" | "name" | "tradeName" | "tinNumber" | "licenseNumber" | "verificationStatus" | "verificationDocumentUrl" | "city" | "subcity" | "specificLocation" | "phone" | "contactEmail" | "commissionReserveBalance" | "archivedAt" | "subscriptionPlan" | "subscriptionStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
   export type BusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     paymentAccounts?: boolean | Business$paymentAccountsArgs<ExtArgs>
     products?: boolean | Business$productsArgs<ExtArgs>
@@ -5018,6 +5029,7 @@ export namespace Prisma {
       phone: string
       contactEmail: string
       commissionReserveBalance: Prisma.Decimal
+      archivedAt: Date | null
       subscriptionPlan: string
       subscriptionStatus: string
       createdAt: Date
@@ -5469,6 +5481,7 @@ export namespace Prisma {
     readonly phone: FieldRef<"Business", 'String'>
     readonly contactEmail: FieldRef<"Business", 'String'>
     readonly commissionReserveBalance: FieldRef<"Business", 'Decimal'>
+    readonly archivedAt: FieldRef<"Business", 'DateTime'>
     readonly subscriptionPlan: FieldRef<"Business", 'String'>
     readonly subscriptionStatus: FieldRef<"Business", 'String'>
     readonly createdAt: FieldRef<"Business", 'DateTime'>
@@ -7210,6 +7223,7 @@ export namespace Prisma {
     pendingCommissions: Decimal | null
     eligibleCommissions: Decimal | null
     paidCommissions: Decimal | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7233,6 +7247,7 @@ export namespace Prisma {
     pendingCommissions: Decimal | null
     eligibleCommissions: Decimal | null
     paidCommissions: Decimal | null
+    archivedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7257,6 +7272,7 @@ export namespace Prisma {
     eligibleCommissions: number
     paidCommissions: number
     enrolledProductIds: number
+    archivedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -7296,6 +7312,7 @@ export namespace Prisma {
     pendingCommissions?: true
     eligibleCommissions?: true
     paidCommissions?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7319,6 +7336,7 @@ export namespace Prisma {
     pendingCommissions?: true
     eligibleCommissions?: true
     paidCommissions?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7343,6 +7361,7 @@ export namespace Prisma {
     eligibleCommissions?: true
     paidCommissions?: true
     enrolledProductIds?: true
+    archivedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -7454,6 +7473,7 @@ export namespace Prisma {
     eligibleCommissions: Decimal
     paidCommissions: Decimal
     enrolledProductIds: string[]
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: SalesPartnerCountAggregateOutputType | null
@@ -7497,6 +7517,7 @@ export namespace Prisma {
     eligibleCommissions?: boolean
     paidCommissions?: boolean
     enrolledProductIds?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     orders?: boolean | SalesPartner$ordersArgs<ExtArgs>
@@ -7527,6 +7548,7 @@ export namespace Prisma {
     eligibleCommissions?: boolean
     paidCommissions?: boolean
     enrolledProductIds?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["salesPartner"]>
@@ -7551,6 +7573,7 @@ export namespace Prisma {
     eligibleCommissions?: boolean
     paidCommissions?: boolean
     enrolledProductIds?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["salesPartner"]>
@@ -7575,11 +7598,12 @@ export namespace Prisma {
     eligibleCommissions?: boolean
     paidCommissions?: boolean
     enrolledProductIds?: boolean
+    archivedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SalesPartnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "authUserId" | "email" | "fullName" | "phone" | "telegramUsername" | "idNumber" | "verificationStatus" | "city" | "subcity" | "payoutProvider" | "payoutAccountNumber" | "payoutAccountName" | "referralCode" | "totalAttributedSales" | "pendingCommissions" | "eligibleCommissions" | "paidCommissions" | "enrolledProductIds" | "createdAt" | "updatedAt", ExtArgs["result"]["salesPartner"]>
+  export type SalesPartnerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "authUserId" | "email" | "fullName" | "phone" | "telegramUsername" | "idNumber" | "verificationStatus" | "city" | "subcity" | "payoutProvider" | "payoutAccountNumber" | "payoutAccountName" | "referralCode" | "totalAttributedSales" | "pendingCommissions" | "eligibleCommissions" | "paidCommissions" | "enrolledProductIds" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesPartner"]>
   export type SalesPartnerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orders?: boolean | SalesPartner$ordersArgs<ExtArgs>
     commissionEscrows?: boolean | SalesPartner$commissionEscrowsArgs<ExtArgs>
@@ -7620,6 +7644,7 @@ export namespace Prisma {
       eligibleCommissions: Prisma.Decimal
       paidCommissions: Prisma.Decimal
       enrolledProductIds: string[]
+      archivedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["salesPartner"]>
@@ -8069,6 +8094,7 @@ export namespace Prisma {
     readonly eligibleCommissions: FieldRef<"SalesPartner", 'Decimal'>
     readonly paidCommissions: FieldRef<"SalesPartner", 'Decimal'>
     readonly enrolledProductIds: FieldRef<"SalesPartner", 'String[]'>
+    readonly archivedAt: FieldRef<"SalesPartner", 'DateTime'>
     readonly createdAt: FieldRef<"SalesPartner", 'DateTime'>
     readonly updatedAt: FieldRef<"SalesPartner", 'DateTime'>
   }
@@ -32302,6 +32328,7 @@ export namespace Prisma {
     phone: 'phone',
     contactEmail: 'contactEmail',
     commissionReserveBalance: 'commissionReserveBalance',
+    archivedAt: 'archivedAt',
     subscriptionPlan: 'subscriptionPlan',
     subscriptionStatus: 'subscriptionStatus',
     createdAt: 'createdAt',
@@ -32347,6 +32374,7 @@ export namespace Prisma {
     eligibleCommissions: 'eligibleCommissions',
     paidCommissions: 'paidCommissions',
     enrolledProductIds: 'enrolledProductIds',
+    archivedAt: 'archivedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -33039,6 +33067,7 @@ export namespace Prisma {
     phone?: StringFilter<"Business"> | string
     contactEmail?: StringFilter<"Business"> | string
     commissionReserveBalance?: DecimalFilter<"Business"> | Decimal | DecimalJsLike | number | string
+    archivedAt?: DateTimeNullableFilter<"Business"> | Date | string | null
     subscriptionPlan?: StringFilter<"Business"> | string
     subscriptionStatus?: StringFilter<"Business"> | string
     createdAt?: DateTimeFilter<"Business"> | Date | string
@@ -33070,6 +33099,7 @@ export namespace Prisma {
     phone?: SortOrder
     contactEmail?: SortOrder
     commissionReserveBalance?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     subscriptionPlan?: SortOrder
     subscriptionStatus?: SortOrder
     createdAt?: SortOrder
@@ -33104,6 +33134,7 @@ export namespace Prisma {
     phone?: StringFilter<"Business"> | string
     contactEmail?: StringFilter<"Business"> | string
     commissionReserveBalance?: DecimalFilter<"Business"> | Decimal | DecimalJsLike | number | string
+    archivedAt?: DateTimeNullableFilter<"Business"> | Date | string | null
     subscriptionPlan?: StringFilter<"Business"> | string
     subscriptionStatus?: StringFilter<"Business"> | string
     createdAt?: DateTimeFilter<"Business"> | Date | string
@@ -33135,6 +33166,7 @@ export namespace Prisma {
     phone?: SortOrder
     contactEmail?: SortOrder
     commissionReserveBalance?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     subscriptionPlan?: SortOrder
     subscriptionStatus?: SortOrder
     createdAt?: SortOrder
@@ -33167,6 +33199,7 @@ export namespace Prisma {
     phone?: StringWithAggregatesFilter<"Business"> | string
     contactEmail?: StringWithAggregatesFilter<"Business"> | string
     commissionReserveBalance?: DecimalWithAggregatesFilter<"Business"> | Decimal | DecimalJsLike | number | string
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"Business"> | Date | string | null
     subscriptionPlan?: StringWithAggregatesFilter<"Business"> | string
     subscriptionStatus?: StringWithAggregatesFilter<"Business"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Business"> | Date | string
@@ -33277,6 +33310,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: StringNullableListFilter<"SalesPartner">
+    archivedAt?: DateTimeNullableFilter<"SalesPartner"> | Date | string | null
     createdAt?: DateTimeFilter<"SalesPartner"> | Date | string
     updatedAt?: DateTimeFilter<"SalesPartner"> | Date | string
     orders?: OrderListRelationFilter
@@ -33306,6 +33340,7 @@ export namespace Prisma {
     eligibleCommissions?: SortOrder
     paidCommissions?: SortOrder
     enrolledProductIds?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     orders?: OrderOrderByRelationAggregateInput
@@ -33338,6 +33373,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: StringNullableListFilter<"SalesPartner">
+    archivedAt?: DateTimeNullableFilter<"SalesPartner"> | Date | string | null
     createdAt?: DateTimeFilter<"SalesPartner"> | Date | string
     updatedAt?: DateTimeFilter<"SalesPartner"> | Date | string
     orders?: OrderListRelationFilter
@@ -33367,6 +33403,7 @@ export namespace Prisma {
     eligibleCommissions?: SortOrder
     paidCommissions?: SortOrder
     enrolledProductIds?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: SalesPartnerCountOrderByAggregateInput
@@ -33399,6 +33436,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalWithAggregatesFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalWithAggregatesFilter<"SalesPartner"> | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: StringNullableListFilter<"SalesPartner">
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"SalesPartner"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SalesPartner"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SalesPartner"> | Date | string
   }
@@ -35363,6 +35401,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -35394,6 +35433,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -35425,6 +35465,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35456,6 +35497,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35487,6 +35529,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -35511,6 +35554,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35535,6 +35579,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35651,6 +35696,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutSalesPartnerInput
@@ -35680,6 +35726,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -35709,6 +35756,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutSalesPartnerNestedInput
@@ -35738,6 +35786,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUncheckedUpdateManyWithoutSalesPartnerNestedInput
@@ -35767,6 +35816,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -35791,6 +35841,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35815,6 +35866,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -38154,6 +38206,7 @@ export namespace Prisma {
     phone?: SortOrder
     contactEmail?: SortOrder
     commissionReserveBalance?: SortOrder
+    archivedAt?: SortOrder
     subscriptionPlan?: SortOrder
     subscriptionStatus?: SortOrder
     createdAt?: SortOrder
@@ -38182,6 +38235,7 @@ export namespace Prisma {
     phone?: SortOrder
     contactEmail?: SortOrder
     commissionReserveBalance?: SortOrder
+    archivedAt?: SortOrder
     subscriptionPlan?: SortOrder
     subscriptionStatus?: SortOrder
     createdAt?: SortOrder
@@ -38206,6 +38260,7 @@ export namespace Prisma {
     phone?: SortOrder
     contactEmail?: SortOrder
     commissionReserveBalance?: SortOrder
+    archivedAt?: SortOrder
     subscriptionPlan?: SortOrder
     subscriptionStatus?: SortOrder
     createdAt?: SortOrder
@@ -38393,6 +38448,7 @@ export namespace Prisma {
     eligibleCommissions?: SortOrder
     paidCommissions?: SortOrder
     enrolledProductIds?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -38423,6 +38479,7 @@ export namespace Prisma {
     pendingCommissions?: SortOrder
     eligibleCommissions?: SortOrder
     paidCommissions?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -38446,6 +38503,7 @@ export namespace Prisma {
     pendingCommissions?: SortOrder
     eligibleCommissions?: SortOrder
     paidCommissions?: SortOrder
+    archivedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -42436,6 +42494,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -42466,6 +42525,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -42512,6 +42572,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42542,6 +42603,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42971,6 +43033,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -43001,6 +43064,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -43109,6 +43173,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43139,6 +43204,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43389,6 +43455,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -43419,6 +43486,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -43456,6 +43524,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     commissionEscrows?: CommissionEscrowCreateNestedManyWithoutSalesPartnerInput
@@ -43484,6 +43553,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     commissionEscrows?: CommissionEscrowUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -43694,6 +43764,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43724,6 +43795,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43767,6 +43839,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     commissionEscrows?: CommissionEscrowUpdateManyWithoutSalesPartnerNestedInput
@@ -43795,6 +43868,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     commissionEscrows?: CommissionEscrowUncheckedUpdateManyWithoutSalesPartnerNestedInput
@@ -44560,6 +44634,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutSalesPartnerInput
@@ -44588,6 +44663,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -44750,6 +44826,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutSalesPartnerNestedInput
@@ -44778,6 +44855,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUncheckedUpdateManyWithoutSalesPartnerNestedInput
@@ -44843,6 +44921,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutSalesPartnerInput
@@ -44871,6 +44950,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -44949,6 +45029,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutSalesPartnerNestedInput
@@ -44977,6 +45058,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUncheckedUpdateManyWithoutSalesPartnerNestedInput
@@ -45335,6 +45417,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45365,6 +45448,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45411,6 +45495,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45441,6 +45526,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45552,6 +45638,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45582,6 +45669,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45715,6 +45803,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45745,6 +45834,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -45775,6 +45865,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45805,6 +45896,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -45842,6 +45934,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutSalesPartnerInput
@@ -45870,6 +45963,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -46065,6 +46159,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46095,6 +46190,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46138,6 +46234,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutSalesPartnerNestedInput
@@ -46166,6 +46263,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUncheckedUpdateManyWithoutSalesPartnerNestedInput
@@ -46404,6 +46502,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -46434,6 +46533,7 @@ export namespace Prisma {
     phone: string
     contactEmail: string
     commissionReserveBalance?: Decimal | DecimalJsLike | number | string
+    archivedAt?: Date | string | null
     subscriptionPlan?: string
     subscriptionStatus?: string
     createdAt?: Date | string
@@ -46521,6 +46621,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46551,6 +46652,7 @@ export namespace Prisma {
     phone?: StringFieldUpdateOperationsInput | string
     contactEmail?: StringFieldUpdateOperationsInput | string
     commissionReserveBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     subscriptionPlan?: StringFieldUpdateOperationsInput | string
     subscriptionStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46618,6 +46720,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderCreateNestedManyWithoutSalesPartnerInput
@@ -46646,6 +46749,7 @@ export namespace Prisma {
     eligibleCommissions?: Decimal | DecimalJsLike | number | string
     paidCommissions?: Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerCreateenrolledProductIdsInput | string[]
+    archivedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     orders?: OrderUncheckedCreateNestedManyWithoutSalesPartnerInput
@@ -46731,6 +46835,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUpdateManyWithoutSalesPartnerNestedInput
@@ -46759,6 +46864,7 @@ export namespace Prisma {
     eligibleCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     paidCommissions?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     enrolledProductIds?: SalesPartnerUpdateenrolledProductIdsInput | string[]
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     orders?: OrderUncheckedUpdateManyWithoutSalesPartnerNestedInput

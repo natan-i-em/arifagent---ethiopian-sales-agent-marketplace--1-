@@ -171,6 +171,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     if (dbUser.role === 'supplier') {
       const biz = await prisma.business.findFirst({
         where: {
+          archivedAt: null,
           OR: [
             ...(dbUser.authUserId ? [{ authUserId: dbUser.authUserId }] : []),
             { contactEmail: dbUser.email },
@@ -182,6 +183,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     } else if (dbUser.role === 'salesperson') {
       const sp = await prisma.salesPartner.findFirst({
         where: {
+          archivedAt: null,
           OR: [
             ...(dbUser.authUserId ? [{ authUserId: dbUser.authUserId }] : []),
             ...(dbUser.email ? [{ email: dbUser.email }] : []),
@@ -276,13 +278,14 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
 
         if (dbUser.role === 'supplier') {
           const b = await prisma.business.findFirst({
-            where: { OR: [{ authUserId: dbUser.authUserId! }, { contactEmail: dbUser.email }] },
+            where: { archivedAt: null, OR: [{ authUserId: dbUser.authUserId! }, { contactEmail: dbUser.email }] },
             select: { id: true },
           });
           businessId = b?.id;
         } else if (dbUser.role === 'salesperson') {
           const sp = await prisma.salesPartner.findFirst({
             where: {
+              archivedAt: null,
               OR: [
                 ...(dbUser.authUserId ? [{ authUserId: dbUser.authUserId }] : []),
                 ...(dbUser.email ? [{ email: dbUser.email }] : []),

@@ -97,6 +97,7 @@ analyticsRouter.get('/funnels', requireAuth, requireRole('admin'), async (_req: 
 
     // 2. Supplier Time-to-Action (Signup -> 1st Product Upload)
     const businesses = await prisma.business.findMany({
+      where: { archivedAt: null },
       include: {
         products: {
           select: { id: true, createdAt: true, name: true },
@@ -169,6 +170,7 @@ analyticsRouter.get('/funnels', requireAuth, requireRole('admin'), async (_req: 
 
     // 3. Sales Agent Time-to-Action (Signup -> 1st Sale Closed)
     const salesPartners = await prisma.salesPartner.findMany({
+      where: { archivedAt: null },
       include: {
         orders: {
           where: { status: { in: ['CONFIRMED', 'SCHEDULED', 'DISPATCHED', 'DELIVERED'] } },

@@ -90,6 +90,7 @@ model Business {
   phone                    String
   contactEmail             String
   commissionReserveBalance Decimal                  @default(0.0) @db.Decimal(12, 2)
+  archivedAt               DateTime?
   subscriptionPlan         String                   @default("business_growth")
   subscriptionStatus       String                   @default("active")
   paymentAccounts          SupplierPaymentAccount[]
@@ -147,6 +148,7 @@ model SalesPartner {
   wallet               Wallet?
   payouts              Payout[]
   enrolledProductIds   String[]           @default([])
+  archivedAt           DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

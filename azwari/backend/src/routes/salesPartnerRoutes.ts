@@ -36,7 +36,7 @@ const formatPartner = (sp: any) => ({
  */
 salesPartnerRouter.get('/', async (_req: Request, res: Response) => {
   try {
-    const cacheKey = 'cache:salesPartners:all';
+    const cacheKey = 'cache:salesPartners:active:v2';
     const cached = await cacheService.get(cacheKey);
     if (cached) {
       res.status(200).json(cached);
@@ -44,6 +44,7 @@ salesPartnerRouter.get('/', async (_req: Request, res: Response) => {
     }
 
     const partners = await prisma.salesPartner.findMany({
+      where: { archivedAt: null },
       include: { wallet: true },
       orderBy: { createdAt: 'desc' },
     });
@@ -67,15 +68,15 @@ salesPartnerRouter.get('/', async (_req: Request, res: Response) => {
 salesPartnerRouter.get('/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const cacheKey = `cache:salesPartners:${id}`;
+    const cacheKey = `cache:salesPartners:active:v2:${id}`;
     const cached = await cacheService.get(cacheKey);
     if (cached) {
       res.status(200).json(cached);
       return;
     }
 
-    const partner = await prisma.salesPartner.findUnique({
-      where: { id },
+    const partner = await prisma.salesPartner.findFirst({
+      where: { id, archivedAt: null },
       include: { wallet: true },
     });
 
@@ -99,6 +100,12 @@ salesPartnerRouter.patch('/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { payoutProvider, payoutAccountNumber, payoutAccountName, subcity } = req.body;
+
+    const activePartner = await prisma.salesPartner.findFirst({ where: { id, archivedAt: null }, select: { id: true } });
+    if (!activePartner) {
+      res.status(404).json({ success: false, error: 'Sales partner not found' });
+      return;
+    }
 
     const updated = await prisma.salesPartner.update({
       where: { id },
@@ -132,6 +139,11 @@ salesPartnerRouter.post(
     try {
       const { id } = req.params;
       const { status = 'verified' } = req.body;
+      const activePartner = await prisma.salesPartner.findFirst({ where: { id, archivedAt: null }, select: { id: true } });
+      if (!activePartner) {
+        res.status(404).json({ success: false, error: 'Sales partner not found' });
+        return;
+      }
 
       const statusMap: Record<string, VerificationStatus> = {
         verified: VerificationStatus.VERIFIED,
